@@ -11,28 +11,31 @@
 
 NAME := music-cli
 
-CC := cc
+CXX := c++
 
 SRC_DIR := src
 OBJ_DIR := .obj
 BIN_DIR := bin
 
-CFLAGS += -Wall -Wextra -Werror
+CPPFLAGS += -Iinclude
+CXXFLAGS += -std=c++20 -Wall -Wextra -Werror -Wpedantic -O0
 LDLIBS += -lsqlite3
 
-SRCS := $(wildcard $(SRC_DIR)/*.c)
-OBJS := $(patsubst $(SRC_DIR)/%.c,$(OBJ_DIR)/%.o,$(SRCS))
+SRCS := $(wildcard $(SRC_DIR)/*.cpp)
+OBJS := $(patsubst $(SRC_DIR)/%.cpp,$(OBJ_DIR)/%.o,$(SRCS))
 DEPS := $(OBJS:.o=.d)
 
 BIN := $(BIN_DIR)/$(NAME)
 
+.DEFAULT_GOAL := all
+
 all: $(BIN)
 
 $(BIN): $(OBJS) | $(BIN_DIR)
-	$(CC) $(LDFLAGS) $^ -o $@ $(LDLIBS)
+	$(CXX) $(LDFLAGS) $^ -o $@ $(LDLIBS)
 
-$(OBJ_DIR)/%.o: $(SRC_DIR)/%.c | $(OBJ_DIR)
-	$(CC) $(CPPFLAGS) $(CFLAGS) -MMD -MP -c $< -o $@
+$(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp | $(OBJ_DIR)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -MMD -MP -c $< -o $@
 
 $(OBJ_DIR) $(BIN_DIR):
 	mkdir -p $@
@@ -41,11 +44,11 @@ clean:
 	rm -rf $(OBJ_DIR)
 
 fclean: clean
-	rm -f $(BIN)
-	rmdir $(BIN_DIR) 2>/dev/null || true
+	rm -rf $(BIN_DIR)
 
 re: fclean all
 
 -include $(DEPS)
 
 .PHONY: all clean fclean re
+
