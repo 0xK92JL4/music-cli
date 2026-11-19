@@ -17,11 +17,10 @@ SRC_DIR := src
 OBJ_DIR := .obj
 BIN_DIR := bin
 
-CPPFLAGS += -Iinclude
 CXXFLAGS += -std=c++20 -Wall -Wextra -Werror -Wpedantic -O0
 LDLIBS += -lsqlite3
 
-SRCS := $(wildcard $(SRC_DIR)/*.cpp)
+SRCS := $(shell find $(SRC_DIR) -name '*.cpp')
 OBJS := $(patsubst $(SRC_DIR)/%.cpp,$(OBJ_DIR)/%.o,$(SRCS))
 DEPS := $(OBJS:.o=.d)
 
@@ -34,11 +33,15 @@ all: $(BIN)
 $(BIN): $(OBJS) | $(BIN_DIR)
 	$(CXX) $(LDFLAGS) $^ -o $@ $(LDLIBS)
 
-$(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp | $(OBJ_DIR)
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -MMD -MP -c $< -o $@
-
 $(OBJ_DIR) $(BIN_DIR):
 	mkdir -p $@
+
+$(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp
+	mkdir -p $(@D)
+	$(CXX) $(CXXFLAGS) -MMD -MP -c $< -o $@
+
+run: all
+	./$(BIN_DIR)/$(NAME)
 
 clean:
 	rm -rf $(OBJ_DIR)
@@ -50,5 +53,5 @@ re: fclean all
 
 -include $(DEPS)
 
-.PHONY: all clean fclean re
+.PHONY: all run clean fclean re
 
