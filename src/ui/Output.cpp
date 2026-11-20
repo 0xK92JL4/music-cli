@@ -32,6 +32,11 @@ void Output::print(std::FILE *stream, const char *color, const char *symbol, con
 {
     bool useColor = isatty(fileno(stream)) != 0;
 
+    if (stream == stderr)
+    {
+        std::fflush(stdout);
+    }
+
     if (*symbol == '\0')
     {
         std::fprintf(stream, "%s\n", message.c_str());
