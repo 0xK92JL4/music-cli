@@ -1,30 +1,26 @@
 /*┌───────────────────────────────────────────────────────────────────────────┐*/
 /*│                                                                           │*/
-/*│  commands.h                                             ▒▒▒▒    ▒▒▒▒      │*/
+/*│  PingCommand.h                                          ▒▒▒▒    ▒▒▒▒      │*/
 /*│                                                         ▒▒▒▒    ▒▒▒▒      │*/
 /*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
 /*│                                                           ▒▒▒▒▒▒▒▒        │*/
-/*│  Created: 2026/11/19 11:37:22 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
-/*│  Updated: 2026/11/19 11:37:34 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│  Created: 2026/11/20 10:35:36 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
+/*│  Updated: 2026/11/20 10:35:38 by 0xK92JL4                 ▒▒    ▒▒        │*/
 /*│                                                                           │*/
 /*└───────────────────────────────────────────────────────────────────────────┘*/
 
-#pragma once
+#ifndef PING_COMMAND_H
+#define PING_COMMAND_H
 
-#include <string_view>
+#include "commands/Command.h"
 
-using CommandFn = int (*)(int, char **);
-
-struct Command
+// Temporary command to prove the dispatch works. Removed once `check` exists.
+class PingCommand : public Command
 {
-    std::string_view name;
-    std::string_view description;
-    CommandFn execute;
+public:
+    std::string name() const override;
+    std::string usage() const override;
+    int execute(Context &context, const Args &args) override;
 };
 
-int check_cmd(int argc, char **argv);
-int scan_cmd(int argc, char **argv);
-int playlist_sync_cmd(int argc, char **argv);
-
-int exec_cmd(int argc, char **argv);
-int usage();
+#endif

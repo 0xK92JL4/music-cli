@@ -5,23 +5,45 @@
 /*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
 /*│                                                           ▒▒▒▒▒▒▒▒        │*/
 /*│  Created: 2026/11/19 11:31:37 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
-/*│  Updated: 2026/11/19 11:42:01 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│  Updated: 2026/11/20 10:30:04 by 0xK92JL4                 ▒▒    ▒▒        │*/
 /*│                                                                           │*/
 /*└───────────────────────────────────────────────────────────────────────────┘*/
 
-#include <iostream>
+#include "app/Args.h"
+#include "app/Context.h"
+#include "commands/CommandRegistry.h"
+#include "core/MusicError.h"
+#include "ui/Output.h"
 
-#include "commands/commands.h"
-
-int main(int ac, char **av)
+int main(int argc, char **argv)
 {
-    if (ac < 2)
-        return usage();
+    try
+    {
+        Args args(argc, argv);
+        CommandRegistry registry;
 
-    const std::string_view cmd = av[1];
+        Output::setQuiet(args.hasFlag("--quiet"));
 
-    if (cmd == "help" || cmd == "-h" || cmd == "--help")
-        return usage();
+        if (args.command().empty())
+        {
+            registry.printUsage();
+            return args.hasFlag("--help") ? 0 : 1;
+        }
 
-    return exec_cmd(ac - 1, av + 1);
+        Command *command = registry.find(args.command());
+        if (command == nullptr)
+        {
+            Output::error("unknown command: " + args.command());
+            registry.printUsage();
+            return 1;
+        }
+
+        Context context;
+        return command->execute(context, args);
+    }
+    catch (const MusicError &error)
+    {
+        Output::error(error.what());
+        return 1;
+    }
 }

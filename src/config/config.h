@@ -1,24 +1,23 @@
 /*┌───────────────────────────────────────────────────────────────────────────┐*/
 /*│                                                                           │*/
-/*│  playlist_sync.cpp                                      ▒▒▒▒    ▒▒▒▒      │*/
+/*│  config.h                                               ▒▒▒▒    ▒▒▒▒      │*/
 /*│                                                         ▒▒▒▒    ▒▒▒▒      │*/
 /*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
 /*│                                                           ▒▒▒▒▒▒▒▒        │*/
-/*│  Created: 2026/11/19 11:31:03 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
-/*│  Updated: 2026/11/19 11:47:19 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│  Created: 2026/11/20 10:36:30 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
+/*│  Updated: 2026/11/20 10:36:32 by 0xK92JL4                 ▒▒    ▒▒        │*/
 /*│                                                                           │*/
 /*└───────────────────────────────────────────────────────────────────────────┘*/
 
-#include "commands.h"
+#ifndef CONFIG_H
+#define CONFIG_H
 
-#include <iostream>
-
-int playlist_sync_cmd(int argc, char **argv)
+// Edit these values and recompile. A leading '~' is expanded from $HOME at startup.
+namespace Config
 {
-    (void)argc;
-    (void)argv;
-
-    std::cout << "playlist_sync...\n";
-    return 0;
+    static const char *const MUSIC_DIR = "/media/Music";
+    static const char *const CMUS_PLAYLISTS_DIR = "~/.config/cmus/playlists";
+    static const char *const DB_PATH = "~/.local/share/music-cli/music.db";
 }
 
+#endif

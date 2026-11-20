@@ -1,24 +1,35 @@
 /*┌───────────────────────────────────────────────────────────────────────────┐*/
 /*│                                                                           │*/
-/*│  scan.cpp                                               ▒▒▒▒    ▒▒▒▒      │*/
+/*│  CommandRegistry.h                                      ▒▒▒▒    ▒▒▒▒      │*/
 /*│                                                         ▒▒▒▒    ▒▒▒▒      │*/
 /*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
 /*│                                                           ▒▒▒▒▒▒▒▒        │*/
-/*│  Created: 2026/11/19 11:29:51 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
-/*│  Updated: 2026/11/19 11:47:41 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│  Created: 2026/11/20 10:35:05 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
+/*│  Updated: 2026/11/20 10:35:07 by 0xK92JL4                 ▒▒    ▒▒        │*/
 /*│                                                                           │*/
 /*└───────────────────────────────────────────────────────────────────────────┘*/
 
-#include "commands.h"
+#ifndef COMMAND_REGISTRY_H
+#define COMMAND_REGISTRY_H
 
-#include <iostream>
+#include "commands/Command.h"
 
-int scan_cmd(int argc, char **argv)
+#include <map>
+#include <memory>
+#include <string>
+
+class CommandRegistry
 {
-    (void)argc;
-    (void)argv;
+private:
+    std::map<std::string, std::unique_ptr<Command>> _commands;
 
-    std::cout << "Scan...\n";
-    return 0;
-}
+    void add(std::unique_ptr<Command> command);
 
+public:
+    CommandRegistry();
+
+    Command *find(const std::string &name) const; // nullptr if unknown
+    void printUsage() const;
+};
+
+#endif

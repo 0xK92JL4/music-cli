@@ -9,49 +9,36 @@
 #│                                                                             │#
 #└─────────────────────────────────────────────────────────────────────────────┘#
 
-NAME := music-cli
+CXX      ?= g++
+CXXFLAGS := -std=c++17 -Wall -Wextra -MMD -MP -Isrc
+LDLIBS   :=# -lsqlite3 (added at step 3)
 
-CXX := c++
+BUILD       := build
+OBJ_DIR     := $(BUILD)/obj
+BIN         := $(BUILD)/bin/music-cli
+INSTALL_DIR := $(HOME)/.local/bin
 
-SRC_DIR := src
-OBJ_DIR := .obj
-BIN_DIR := bin
-
-CXXFLAGS += -std=c++20 -Wall -Wextra -Werror -Wpedantic -O0
-LDLIBS += -lsqlite3
-
-SRCS := $(shell find $(SRC_DIR) -name '*.cpp')
-OBJS := $(patsubst $(SRC_DIR)/%.cpp,$(OBJ_DIR)/%.o,$(SRCS))
+SRCS := $(wildcard src/*/*.cpp)
+OBJS := $(SRCS:src/%.cpp=$(OBJ_DIR)/%.o)
 DEPS := $(OBJS:.o=.d)
 
-BIN := $(BIN_DIR)/$(NAME)
-
-.DEFAULT_GOAL := all
+.PHONY: all clean install
 
 all: $(BIN)
 
-$(BIN): $(OBJS) | $(BIN_DIR)
-	$(CXX) $(LDFLAGS) $^ -o $@ $(LDLIBS)
+$(BIN): $(OBJS)
+	mkdir -p $(dir $@)
+	$(CXX) $(OBJS) $(LDLIBS) -o $@
 
-$(OBJ_DIR) $(BIN_DIR):
-	mkdir -p $@
-
-$(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp
-	mkdir -p $(@D)
-	$(CXX) $(CXXFLAGS) -MMD -MP -c $< -o $@
-
-run: all
-	./$(BIN_DIR)/$(NAME)
+$(OBJ_DIR)/%.o: src/%.cpp
+	mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 clean:
-	rm -rf $(OBJ_DIR)
+	rm -rf $(BUILD)
 
-fclean: clean
-	rm -rf $(BIN_DIR)
-
-re: fclean all
+install: all
+	mkdir -p $(INSTALL_DIR)
+	install -m 755 $(BIN) $(INSTALL_DIR)/music-cli
 
 -include $(DEPS)
-
-.PHONY: all run clean fclean re
-

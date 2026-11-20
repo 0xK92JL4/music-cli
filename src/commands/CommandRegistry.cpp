@@ -1,0 +1,48 @@
+/*┌───────────────────────────────────────────────────────────────────────────┐*/
+/*│                                                                           │*/
+/*│  CommandRegistry.cpp                                    ▒▒▒▒    ▒▒▒▒      │*/
+/*│                                                         ▒▒▒▒    ▒▒▒▒      │*/
+/*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
+/*│                                                           ▒▒▒▒▒▒▒▒        │*/
+/*│  Created: 2026/11/20 10:35:20 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
+/*│  Updated: 2026/11/20 10:35:21 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│                                                                           │*/
+/*└───────────────────────────────────────────────────────────────────────────┘*/
+
+#include "commands/CommandRegistry.h"
+
+#include "commands/PingCommand.h"
+#include "ui/Output.h"
+
+CommandRegistry::CommandRegistry()
+{
+    add(std::make_unique<PingCommand>());
+    // later: Check, Scan, Organize, PlaylistSync, Get, Rank, Rate, Run
+}
+
+void CommandRegistry::add(std::unique_ptr<Command> command)
+{
+    std::string name = command->name();
+    _commands[name] = std::move(command);
+}
+
+Command *CommandRegistry::find(const std::string &name) const
+{
+    auto it = _commands.find(name);
+
+    if (it == _commands.end())
+    {
+        return nullptr;
+    }
+    return it->second.get();
+}
+
+void CommandRegistry::printUsage() const
+{
+    Output::info("usage: music-cli <command> [args] [--quiet]");
+    Output::info("");
+    for (const auto &entry : _commands)
+    {
+        Output::info("  " + entry.second->usage());
+    }
+}
