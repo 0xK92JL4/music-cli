@@ -1,9 +1,19 @@
+/*┌───────────────────────────────────────────────────────────────────────────┐*/
+/*│                                                                           │*/
+/*│  Rank.h                                                 ▒▒▒▒    ▒▒▒▒      │*/
+/*│                                                         ▒▒▒▒    ▒▒▒▒      │*/
+/*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
+/*│                                                           ▒▒▒▒▒▒▒▒        │*/
+/*│  Created: 2026/11/20 22:51:15 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
+/*│  Updated: 2026/11/20 22:51:29 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│                                                                           │*/
+/*└───────────────────────────────────────────────────────────────────────────┘*/
+
 #pragma once
 
 #include <array>
 #include <string>
 
-// Ordered best to worst, so a smaller value is a better rank.
 enum class Rank
 {
     SS,
@@ -19,6 +29,5 @@ namespace Ranks
     Rank parse(const std::string &text);
     std::string toString(Rank rank);
 
-    // True if `rank` is `threshold` or better: isAtLeast(SS, S) is true, isAtLeast(A, S) is false.
     bool isAtLeast(Rank rank, Rank threshold);
 }

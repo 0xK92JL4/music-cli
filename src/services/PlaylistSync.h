@@ -1,3 +1,14 @@
+/*┌───────────────────────────────────────────────────────────────────────────┐*/
+/*│                                                                           │*/
+/*│  PlaylistSync.h                                         ▒▒▒▒    ▒▒▒▒      │*/
+/*│                                                         ▒▒▒▒    ▒▒▒▒      │*/
+/*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
+/*│                                                           ▒▒▒▒▒▒▒▒        │*/
+/*│  Created: 2026/11/20 22:59:53 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
+/*│  Updated: 2026/11/20 23:00:04 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│                                                                           │*/
+/*└───────────────────────────────────────────────────────────────────────────┘*/
+
 #pragma once
 
 #include "db/SongRepository.h"
@@ -15,12 +26,10 @@ struct PlaylistInfo
 
 struct SyncReport
 {
-    std::vector<PlaylistInfo> playlists; // in the order they were written
-    std::vector<std::string> warnings;   // songs left out because their file is not where the DB says
+    std::vector<PlaylistInfo> playlists;
+    std::vector<std::string> warnings;
 };
 
-// Rewrites the cmus playlists from the DB: SS, S, A, B, C, plus S+ (SS+S) and A+ (SS+S+A).
-// One absolute path per line, in DB id order. Never touches the music files.
 class PlaylistSync
 {
     private:
@@ -33,5 +42,5 @@ class PlaylistSync
     public:
         PlaylistSync(const SongRepository &songs, const Library &library, const std::string &directory);
 
-        SyncReport run() const; // creates the directory if needed, deletes cmus' "default" playlist
+        SyncReport run() const;
 };

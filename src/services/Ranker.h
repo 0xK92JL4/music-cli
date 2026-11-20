@@ -1,3 +1,14 @@
+/*┌───────────────────────────────────────────────────────────────────────────┐*/
+/*│                                                                           │*/
+/*│  Ranker.h                                               ▒▒▒▒    ▒▒▒▒      │*/
+/*│                                                         ▒▒▒▒    ▒▒▒▒      │*/
+/*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
+/*│                                                           ▒▒▒▒▒▒▒▒        │*/
+/*│  Created: 2026/11/20 23:00:18 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
+/*│  Updated: 2026/11/20 23:00:20 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│                                                                           │*/
+/*└───────────────────────────────────────────────────────────────────────────┘*/
+
 #pragma once
 
 #include "core/Rank.h"
@@ -14,8 +25,5 @@ class Ranker
     public:
         Ranker(Library &library, SongRepository &songs);
 
-        // Moves the file to the new rank folder, then updates the DB.
-        // If the DB update fails the file is moved back, so folders and DB never disagree.
-        // Throws (and changes nothing) if the file is missing or the target already has that name.
         void setRank(const Song &song, Rank rank);
 };

@@ -1,5 +1,15 @@
-#include "commands/RankCommand.h"
+/*┌───────────────────────────────────────────────────────────────────────────┐*/
+/*│                                                                           │*/
+/*│  RankCommand.cpp                                        ▒▒▒▒    ▒▒▒▒      │*/
+/*│                                                         ▒▒▒▒    ▒▒▒▒      │*/
+/*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
+/*│                                                           ▒▒▒▒▒▒▒▒        │*/
+/*│  Created: 2026/11/20 22:57:24 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
+/*│  Updated: 2026/11/20 22:57:27 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│                                                                           │*/
+/*└───────────────────────────────────────────────────────────────────────────┘*/
 
+#include "commands/RankCommand.h"
 #include "commands/PlaylistSyncCommand.h"
 #include "commands/SongTarget.h"
 #include "services/Ranker.h"

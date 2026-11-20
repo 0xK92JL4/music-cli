@@ -1,3 +1,14 @@
+/*┌───────────────────────────────────────────────────────────────────────────┐*/
+/*│                                                                           │*/
+/*│  IntegrityChecker.h                                     ▒▒▒▒    ▒▒▒▒      │*/
+/*│                                                         ▒▒▒▒    ▒▒▒▒      │*/
+/*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
+/*│                                                           ▒▒▒▒▒▒▒▒        │*/
+/*│  Created: 2026/11/20 23:00:12 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
+/*│  Updated: 2026/11/20 23:00:14 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│                                                                           │*/
+/*└───────────────────────────────────────────────────────────────────────────┘*/
+
 #pragma once
 
 #include "db/SongRepository.h"
@@ -6,8 +17,8 @@
 
 enum class CheckMode
 {
-    Full, // everything (check, run)
-    Scan  // without Missing and Untracked: scan reports those itself
+    Full,
+    Scan
 };
 
 class IntegrityChecker
@@ -19,5 +30,5 @@ class IntegrityChecker
     public:
         IntegrityChecker(const SongRepository &songs, const Library &library);
 
-        Report run(CheckMode mode) const; // read-only, throws MusicError if the music root is missing
+        Report run(CheckMode mode) const;
 };

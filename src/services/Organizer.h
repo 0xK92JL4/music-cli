@@ -1,3 +1,14 @@
+/*┌───────────────────────────────────────────────────────────────────────────┐*/
+/*│                                                                           │*/
+/*│  Organizer.h                                            ▒▒▒▒    ▒▒▒▒      │*/
+/*│                                                         ▒▒▒▒    ▒▒▒▒      │*/
+/*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
+/*│                                                           ▒▒▒▒▒▒▒▒        │*/
+/*│  Created: 2026/11/20 22:58:00 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
+/*│  Updated: 2026/11/20 22:58:15 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│                                                                           │*/
+/*└───────────────────────────────────────────────────────────────────────────┘*/
+
 #pragma once
 
 #include "db/SongRepository.h"
@@ -9,23 +20,22 @@
 struct OrganizeMove
 {
     std::string name;
-    Rank from; // folder the file is in now
-    Rank to;   // folder of its DB rank
+    Rank from;
+    Rank to;
 };
 
 struct OrganizePlan
 {
     std::vector<OrganizeMove> moves;
-    std::vector<std::string> skipped; // not movable: the same filename sits in several folders
+    std::vector<std::string> skipped;
 };
 
 struct OrganizeResult
 {
     std::vector<OrganizeMove> moved;
-    std::vector<std::string> failed; // reasons, each already names the file
+    std::vector<std::string> failed;
 };
 
-// Makes the folders mirror the DB ranks (the DB is the truth). Songs with no file are not its business.
 class Organizer
 {
     private:
@@ -35,6 +45,6 @@ class Organizer
     public:
         Organizer(Library &library, const SongRepository &songs);
 
-        OrganizePlan plan() const; // read-only, this is the dry run
-        OrganizeResult apply(const OrganizePlan &plan); // never stops at the first failure
+        OrganizePlan plan() const;
+        OrganizeResult apply(const OrganizePlan &plan);
 };

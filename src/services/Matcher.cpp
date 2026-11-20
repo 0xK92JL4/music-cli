@@ -1,3 +1,14 @@
+/*┌───────────────────────────────────────────────────────────────────────────┐*/
+/*│                                                                           │*/
+/*│  Matcher.cpp                                            ▒▒▒▒    ▒▒▒▒      │*/
+/*│                                                         ▒▒▒▒    ▒▒▒▒      │*/
+/*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
+/*│                                                           ▒▒▒▒▒▒▒▒        │*/
+/*│  Created: 2026/11/20 23:01:05 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
+/*│  Updated: 2026/11/20 23:01:26 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│                                                                           │*/
+/*└───────────────────────────────────────────────────────────────────────────┘*/
+
 #include "services/Matcher.h"
 
 #include <algorithm>
@@ -16,8 +27,8 @@ namespace
     struct Candidate
     {
         Tier tier;
-        std::size_t cost;   // edit distance, only meaningful for Fuzzy
-        std::size_t length; // title length
+        std::size_t cost;
+        std::size_t length;
         const Song *song;
     };
 
@@ -108,8 +119,6 @@ namespace
         }
         else
         {
-            // Also compare against the title's first chars, so a typo in a short query
-            // is not drowned by the length of a long title.
             candidate.cost = std::min(levenshtein(needle, haystack),
                                       levenshtein(needle, haystack.substr(0, needle.size())));
         }

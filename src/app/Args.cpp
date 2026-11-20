@@ -5,12 +5,11 @@
 /*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
 /*│                                                           ▒▒▒▒▒▒▒▒        │*/
 /*│  Created: 2026/11/20 10:33:11 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
-/*│  Updated: 2026/11/20 10:33:13 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│  Updated: 2026/11/20 22:53:26 by 0xK92JL4                 ▒▒    ▒▒        │*/
 /*│                                                                           │*/
 /*└───────────────────────────────────────────────────────────────────────────┘*/
 
 #include "app/Args.h"
-
 #include "core/MusicError.h"
 
 bool Args::isFlag(const std::string &token)

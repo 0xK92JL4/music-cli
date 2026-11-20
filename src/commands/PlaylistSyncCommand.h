@@ -1,3 +1,14 @@
+/*┌───────────────────────────────────────────────────────────────────────────┐*/
+/*│                                                                           │*/
+/*│  PlaylistSyncCommand.h                                  ▒▒▒▒    ▒▒▒▒      │*/
+/*│                                                         ▒▒▒▒    ▒▒▒▒      │*/
+/*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
+/*│                                                           ▒▒▒▒▒▒▒▒        │*/
+/*│  Created: 2026/11/20 22:55:24 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
+/*│  Updated: 2026/11/20 22:55:32 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│                                                                           │*/
+/*└───────────────────────────────────────────────────────────────────────────┘*/
+
 #pragma once
 
 #include "commands/Command.h"
@@ -14,7 +25,5 @@ class PlaylistSyncCommand : public Command
         std::vector<std::string> flags() const override;
         int execute(Context &context, const Args &args) override;
 
-        // For scan and rank: sync after they changed the DB. A failure says the DB change
-        // went through and how to retry.
         static void refresh(Context &context);
 };

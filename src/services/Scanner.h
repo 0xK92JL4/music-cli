@@ -1,3 +1,14 @@
+/*┌───────────────────────────────────────────────────────────────────────────┐*/
+/*│                                                                           │*/
+/*│  Scanner.h                                              ▒▒▒▒    ▒▒▒▒      │*/
+/*│                                                         ▒▒▒▒    ▒▒▒▒      │*/
+/*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
+/*│                                                           ▒▒▒▒▒▒▒▒        │*/
+/*│  Created: 2026/11/20 22:59:25 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
+/*│  Updated: 2026/11/20 22:59:38 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│                                                                           │*/
+/*└───────────────────────────────────────────────────────────────────────────┘*/
+
 #pragma once
 
 #include "db/Database.h"
@@ -7,11 +18,10 @@
 
 #include <vector>
 
-// What scan would change. A renamed file shows up as one removed + one added.
 struct ScanDiff
 {
-    std::vector<LibraryEntry> added; // rank = the folder the file is in
-    std::vector<Song> removed;       // DB entries whose file exists nowhere
+    std::vector<LibraryEntry> added;
+    std::vector<Song> removed;
 
     bool empty() const
     {
@@ -19,7 +29,6 @@ struct ScanDiff
     }
 };
 
-// Assumes the scan-mode integrity check passed (no duplicates, nothing misplaced).
 class Scanner
 {
     private:
@@ -30,6 +39,6 @@ class Scanner
     public:
         Scanner(Database &db, SongRepository &songs, const Library &library);
 
-        ScanDiff diff() const;               // read-only
-        void apply(const ScanDiff &diff);    // all or nothing (one transaction)
+        ScanDiff diff() const;
+        void apply(const ScanDiff &diff);
 };

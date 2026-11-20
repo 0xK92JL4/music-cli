@@ -1,3 +1,14 @@
+/*┌───────────────────────────────────────────────────────────────────────────┐*/
+/*│                                                                           │*/
+/*│  Library.h                                              ▒▒▒▒    ▒▒▒▒      │*/
+/*│                                                         ▒▒▒▒    ▒▒▒▒      │*/
+/*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
+/*│                                                           ▒▒▒▒▒▒▒▒        │*/
+/*│  Created: 2026/11/20 22:54:22 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
+/*│  Updated: 2026/11/20 22:54:37 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│                                                                           │*/
+/*└───────────────────────────────────────────────────────────────────────────┘*/
+
 #pragma once
 
 #include "core/Rank.h"
@@ -5,8 +16,6 @@
 
 #include <string>
 
-// The only place that knows how a song maps to a path: <root>/<RANK>/<name>.
-// Construction never touches the disk, so a missing root only fails when it is used.
 class Library
 {
     private:
@@ -18,9 +27,9 @@ class Library
         explicit Library(const std::string &root);
 
         std::string folderPath(Rank rank) const;
-        std::string path(Rank rank, const std::string &name) const; // throws on a name that is not a plain filename
+        std::string path(Rank rank, const std::string &name) const;
         bool exists(Rank rank, const std::string &name) const;
 
-        LibraryListing list() const;                                // walks SS, S, A, B, C only
-        void move(const std::string &name, Rank from, Rank to);     // refuses to overwrite
+        LibraryListing list() const;
+        void move(const std::string &name, Rank from, Rank to);
 };

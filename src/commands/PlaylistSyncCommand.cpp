@@ -1,5 +1,15 @@
-#include "commands/PlaylistSyncCommand.h"
+/*┌───────────────────────────────────────────────────────────────────────────┐*/
+/*│                                                                           │*/
+/*│  PlaylistSyncCommand.cpp                                ▒▒▒▒    ▒▒▒▒      │*/
+/*│                                                         ▒▒▒▒    ▒▒▒▒      │*/
+/*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
+/*│                                                           ▒▒▒▒▒▒▒▒        │*/
+/*│  Created: 2026/11/20 22:57:17 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
+/*│  Updated: 2026/11/20 22:57:22 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│                                                                           │*/
+/*└───────────────────────────────────────────────────────────────────────────┘*/
 
+#include "commands/PlaylistSyncCommand.h"
 #include "commands/ReportPrinter.h"
 #include "core/MusicError.h"
 #include "services/PlaylistSync.h"

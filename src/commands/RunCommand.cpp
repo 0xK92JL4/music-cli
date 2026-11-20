@@ -1,5 +1,15 @@
-#include "commands/RunCommand.h"
+/*┌───────────────────────────────────────────────────────────────────────────┐*/
+/*│                                                                           │*/
+/*│  RunCommand.cpp                                         ▒▒▒▒    ▒▒▒▒      │*/
+/*│                                                         ▒▒▒▒    ▒▒▒▒      │*/
+/*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
+/*│                                                           ▒▒▒▒▒▒▒▒        │*/
+/*│  Created: 2026/11/20 22:57:01 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
+/*│  Updated: 2026/11/20 22:57:11 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│                                                                           │*/
+/*└───────────────────────────────────────────────────────────────────────────┘*/
 
+#include "commands/RunCommand.h"
 #include "commands/ReportPrinter.h"
 #include "services/CmusClient.h"
 #include "services/IntegrityChecker.h"
@@ -38,7 +48,7 @@ int RunCommand::execute(Context &context, const Args &)
     }
     ReportPrinter::printWarnings(report);
 
-    context.database().close(); // exec skips destructors, so close the DB ourselves
+    context.database().close();
     CmusClient::launch();
-    return 1;                   // not reached: launch() replaces the process or throws
+    return 1;
 }

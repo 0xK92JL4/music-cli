@@ -1,3 +1,14 @@
+/*┌───────────────────────────────────────────────────────────────────────────┐*/
+/*│                                                                           │*/
+/*│  IntegrityChecker.cpp                                   ▒▒▒▒    ▒▒▒▒      │*/
+/*│                                                         ▒▒▒▒    ▒▒▒▒      │*/
+/*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
+/*│                                                           ▒▒▒▒▒▒▒▒        │*/
+/*│  Created: 2026/11/20 22:58:56 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
+/*│  Updated: 2026/11/20 22:59:04 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│                                                                           │*/
+/*└───────────────────────────────────────────────────────────────────────────┘*/
+
 #include "services/IntegrityChecker.h"
 
 #include <algorithm>
@@ -67,7 +78,6 @@ Report IntegrityChecker::run(CheckMode mode) const
         }
         else if (found->second.size() == 1 && found->second[0] != song.rank)
         {
-            // a duplicate is already reported above, so only judge single copies
             report.errors.push_back({IssueKind::Misplaced,
                 "misplaced: " + song.name + " is in " + Ranks::toString(found->second[0])
                 + ", DB rank is " + Ranks::toString(song.rank)});

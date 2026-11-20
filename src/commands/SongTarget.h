@@ -1,3 +1,14 @@
+/*┌───────────────────────────────────────────────────────────────────────────┐*/
+/*│                                                                           │*/
+/*│  SongTarget.h                                           ▒▒▒▒    ▒▒▒▒      │*/
+/*│                                                         ▒▒▒▒    ▒▒▒▒      │*/
+/*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
+/*│                                                           ▒▒▒▒▒▒▒▒        │*/
+/*│  Created: 2026/11/20 22:55:39 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
+/*│  Updated: 2026/11/20 22:55:47 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│                                                                           │*/
+/*└───────────────────────────────────────────────────────────────────────────┘*/
+
 #pragma once
 
 #include "app/Args.h"
@@ -7,9 +18,6 @@
 #include <cstddef>
 #include <string>
 
-// The song a command acts on: "<id>" or "--current" (the file cmus is playing).
-//   rate 42 85        -> song 42, value "85"
-//   rate --current 85 -> playing song, value "85"
 class SongTarget
 {
     private:
@@ -23,5 +31,5 @@ class SongTarget
         static SongTarget resolve(Context &context, const Args &args, const std::string &usage);
 
         const Song &song() const;
-        const std::string &value(const Args &args) const; // the one argument after the target, else a usage error
+        const std::string &value(const Args &args) const;
 };

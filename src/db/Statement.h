@@ -1,3 +1,14 @@
+/*┌───────────────────────────────────────────────────────────────────────────┐*/
+/*│                                                                           │*/
+/*│  Statement.h                                            ▒▒▒▒    ▒▒▒▒      │*/
+/*│                                                         ▒▒▒▒    ▒▒▒▒      │*/
+/*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
+/*│                                                           ▒▒▒▒▒▒▒▒        │*/
+/*│  Created: 2026/11/20 23:01:41 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
+/*│  Updated: 2026/11/20 23:01:48 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│                                                                           │*/
+/*└───────────────────────────────────────────────────────────────────────────┘*/
+
 #pragma once
 
 #include "db/Database.h"
@@ -6,7 +17,6 @@
 
 struct sqlite3_stmt;
 
-// RAII wrapper around one prepared statement. Parameters are 1-based, columns are 0-based.
 class Statement
 {
     private:
@@ -25,7 +35,7 @@ class Statement
         void bindText(int index, const std::string &value);
         void bindNull(int index);
 
-        bool step(); // true if a row is available, false when done
+        bool step();
         int columnInt(int column) const;
         std::string columnText(int column) const;
         bool columnIsNull(int column) const;

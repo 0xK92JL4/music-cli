@@ -1,5 +1,15 @@
-#include "services/PlaylistSync.h"
+/*┌───────────────────────────────────────────────────────────────────────────┐*/
+/*│                                                                           │*/
+/*│  PlaylistSync.cpp                                       ▒▒▒▒    ▒▒▒▒      │*/
+/*│                                                         ▒▒▒▒    ▒▒▒▒      │*/
+/*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
+/*│                                                           ▒▒▒▒▒▒▒▒        │*/
+/*│  Created: 2026/11/20 22:59:13 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
+/*│  Updated: 2026/11/20 22:59:23 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│                                                                           │*/
+/*└───────────────────────────────────────────────────────────────────────────┘*/
 
+#include "services/PlaylistSync.h"
 #include "core/MusicError.h"
 
 #include <filesystem>
@@ -14,7 +24,7 @@ namespace
     {
         std::string name;
         Rank rank;
-        bool orBetter; // S+ means S or better
+        bool orBetter;
     };
 
     std::vector<Definition> definitions()
@@ -47,7 +57,6 @@ PlaylistSync::PlaylistSync(const SongRepository &songs, const Library &library, 
 {
 }
 
-// Written next to the target and renamed over it, so cmus never reads a half-written playlist.
 void PlaylistSync::writePlaylist(const std::string &name, const std::vector<std::string> &paths) const
 {
     fs::path target = fs::path(_directory) / name;
@@ -82,7 +91,7 @@ void PlaylistSync::writePlaylist(const std::string &name, const std::vector<std:
 SyncReport PlaylistSync::run() const
 {
     SyncReport report;
-    std::vector<std::pair<Rank, std::string>> files; // rank + absolute path, in DB id order
+    std::vector<std::pair<Rank, std::string>> files;
     std::error_code error;
 
     fs::create_directories(_directory, error);

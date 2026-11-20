@@ -1,3 +1,14 @@
+/*┌───────────────────────────────────────────────────────────────────────────┐*/
+/*│                                                                           │*/
+/*│  GetCommand.cpp                                         ▒▒▒▒    ▒▒▒▒      │*/
+/*│                                                         ▒▒▒▒    ▒▒▒▒      │*/
+/*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
+/*│                                                           ▒▒▒▒▒▒▒▒        │*/
+/*│  Created: 2026/11/20 22:55:13 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
+/*│  Updated: 2026/11/20 22:55:23 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│                                                                           │*/
+/*└───────────────────────────────────────────────────────────────────────────┘*/
+
 #include "commands/GetCommand.h"
 
 #include "core/MusicError.h"
@@ -9,7 +20,6 @@ namespace
     static const std::size_t MAX_RESULTS = 5;
     static const std::size_t COLUMN_GAP = 4;
 
-    // Width in characters, not bytes, so accented titles still line up.
     std::size_t displayWidth(const std::string &text)
     {
         std::size_t width = 0;
@@ -85,7 +95,6 @@ int GetCommand::execute(Context &context, const Args &args)
 {
     std::string query;
 
-    // "get some song" works without quotes
     for (std::size_t i = 0; i < args.positionalCount(); ++i)
     {
         query += (i == 0 ? "" : " ") + args.positional(i);

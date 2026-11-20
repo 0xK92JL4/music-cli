@@ -1,5 +1,15 @@
-#include "services/Scanner.h"
+/*┌───────────────────────────────────────────────────────────────────────────┐*/
+/*│                                                                           │*/
+/*│  Scanner.cpp                                            ▒▒▒▒    ▒▒▒▒      │*/
+/*│                                                         ▒▒▒▒    ▒▒▒▒      │*/
+/*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
+/*│                                                           ▒▒▒▒▒▒▒▒        │*/
+/*│  Created: 2026/11/20 23:01:27 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
+/*│  Updated: 2026/11/20 23:01:34 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│                                                                           │*/
+/*└───────────────────────────────────────────────────────────────────────────┘*/
 
+#include "services/Scanner.h"
 #include "db/Transaction.h"
 
 #include <set>
@@ -50,7 +60,7 @@ void Scanner::apply(const ScanDiff &diff)
     }
     for (const LibraryEntry &entry : diff.added)
     {
-        _songs.insert(entry.name, entry.rank); // score stays NULL
+        _songs.insert(entry.name, entry.rank);
     }
     transaction.commit();
 }

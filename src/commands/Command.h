@@ -5,7 +5,7 @@
 /*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
 /*│                                                           ▒▒▒▒▒▒▒▒        │*/
 /*│  Created: 2026/11/20 10:34:19 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
-/*│  Updated: 2026/11/20 10:45:49 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│  Updated: 2026/11/20 22:55:11 by 0xK92JL4                 ▒▒    ▒▒        │*/
 /*│                                                                           │*/
 /*└───────────────────────────────────────────────────────────────────────────┘*/
 
@@ -23,8 +23,8 @@ class Command
         virtual ~Command() = default;
 
         virtual std::string name() const = 0;
-        virtual std::string syntax() const = 0;      // "rate <id|--current> <score>"
-        virtual std::string description() const = 0; // one line, no syntax
+        virtual std::string syntax() const = 0;
+        virtual std::string description() const = 0;
         virtual std::vector<std::string> flags() const = 0;
         virtual int execute(Context &context, const Args &args) = 0;
 

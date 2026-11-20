@@ -1,5 +1,15 @@
-#include "library/Library.h"
+/*┌───────────────────────────────────────────────────────────────────────────┐*/
+/*│                                                                           │*/
+/*│  Library.cpp                                            ▒▒▒▒    ▒▒▒▒      │*/
+/*│                                                         ▒▒▒▒    ▒▒▒▒      │*/
+/*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
+/*│                                                           ▒▒▒▒▒▒▒▒        │*/
+/*│  Created: 2026/11/20 22:53:39 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
+/*│  Updated: 2026/11/20 22:54:16 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│                                                                           │*/
+/*└───────────────────────────────────────────────────────────────────────────┘*/
 
+#include "library/Library.h"
 #include "core/MusicError.h"
 
 #include <algorithm>
@@ -21,7 +31,6 @@ namespace
         return extension == ".mp3";
     }
 
-    // symlink_status, so a dangling symlink still counts as "something is there".
     bool somethingAt(const std::string &path)
     {
         return fs::exists(fs::symlink_status(path));
@@ -73,7 +82,7 @@ LibraryListing Library::list() const
 
             if (!fs::is_directory(folder))
             {
-                continue; // a rank folder that does not exist yet is simply empty
+                continue;
             }
             for (const fs::directory_entry &entry : fs::directory_iterator(folder))
             {
@@ -104,7 +113,6 @@ LibraryListing Library::list() const
         throw MusicError(std::string("cannot read music directory: ") + error.what());
     }
 
-    // directory_iterator order is unspecified, sort for stable output.
     std::sort(listing.songs.begin(), listing.songs.end(),
         [](const LibraryEntry &a, const LibraryEntry &b)
         {

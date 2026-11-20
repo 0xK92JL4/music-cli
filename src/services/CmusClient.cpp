@@ -1,5 +1,15 @@
-#include "services/CmusClient.h"
+/*┌───────────────────────────────────────────────────────────────────────────┐*/
+/*│                                                                           │*/
+/*│  CmusClient.cpp                                         ▒▒▒▒    ▒▒▒▒      │*/
+/*│                                                         ▒▒▒▒    ▒▒▒▒      │*/
+/*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
+/*│                                                           ▒▒▒▒▒▒▒▒        │*/
+/*│  Created: 2026/11/20 22:58:25 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
+/*│  Updated: 2026/11/20 22:58:35 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│                                                                           │*/
+/*└───────────────────────────────────────────────────────────────────────────┘*/
 
+#include "services/CmusClient.h"
 #include "core/MusicError.h"
 
 #include <cerrno>
@@ -61,7 +71,6 @@ void CmusClient::launch()
 {
     char *const arguments[] = {const_cast<char *>("cmus"), nullptr};
 
-    // buffered output is lost on exec
     std::fflush(stdout);
     std::fflush(stderr);
     execvp("cmus", arguments);
