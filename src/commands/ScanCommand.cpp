@@ -12,7 +12,7 @@ std::string ScanCommand::name() const
 
 std::string ScanCommand::usage() const
 {
-    return "scan [--yes]   sync the database with the files on disk (asks to confirm)";
+    return "scan [--yes]   sync the database with the files on disk (--yes: add new songs, never delete)";
 }
 
 std::vector<std::string> ScanCommand::flags() const
@@ -43,6 +43,24 @@ void ScanCommand::printDiff(const ScanDiff &diff)
     }
 }
 
+int ScanCommand::applyAdditionsOnly(Scanner &scanner, const ScanDiff &diff)
+{
+    ScanDiff additions;
+
+    additions.added = diff.added;
+    if (!additions.empty())
+    {
+        scanner.apply(additions);
+        Output::ok(std::to_string(additions.added.size()) + " added");
+    }
+    if (!diff.removed.empty())
+    {
+        Output::warn(std::to_string(diff.removed.size())
+            + " removed song(s) NOT applied: --yes never deletes, run 'music-cli scan' to review them");
+    }
+    return 0;
+}
+
 int ScanCommand::execute(Context &context, const Args &args)
 {
     IntegrityChecker checker(context.songs(), context.library());
@@ -66,7 +84,11 @@ int ScanCommand::execute(Context &context, const Args &args)
     }
 
     printDiff(diff);
-    if (!args.hasFlag("--yes") && !Prompt::confirm("Apply? [y/N] "))
+    if (args.hasFlag("--yes"))
+    {
+        return applyAdditionsOnly(scanner, diff);
+    }
+    if (!Prompt::confirm("Apply? [y/N] "))
     {
         Output::info("aborted, nothing changed");
         return 1;
