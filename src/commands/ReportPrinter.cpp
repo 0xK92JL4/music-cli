@@ -57,15 +57,20 @@ std::string ReportPrinter::hint(const Report &report)
 
 void ReportPrinter::printWarnings(const Report &report)
 {
-    std::size_t shown = std::min(report.warnings.size(), MAX_SHOWN);
+    printWarnings(report.warnings);
+}
+
+void ReportPrinter::printWarnings(const std::vector<std::string> &warnings)
+{
+    std::size_t shown = std::min(warnings.size(), MAX_SHOWN);
 
     for (std::size_t i = 0; i < shown; ++i)
     {
-        Output::warn(report.warnings[i]);
+        Output::warn(warnings[i]);
     }
-    if (report.warnings.size() > shown)
+    if (warnings.size() > shown)
     {
-        Output::warn("... and " + std::to_string(report.warnings.size() - shown) + " more");
+        Output::warn("... and " + std::to_string(warnings.size() - shown) + " more");
     }
 }
 

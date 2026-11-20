@@ -1,5 +1,6 @@
 #include "commands/ScanCommand.h"
 
+#include "commands/PlaylistSyncCommand.h"
 #include "commands/ReportPrinter.h"
 #include "services/IntegrityChecker.h"
 #include "ui/Output.h"
@@ -43,7 +44,7 @@ void ScanCommand::printDiff(const ScanDiff &diff)
     }
 }
 
-int ScanCommand::applyAdditionsOnly(Scanner &scanner, const ScanDiff &diff)
+int ScanCommand::applyAdditionsOnly(Context &context, Scanner &scanner, const ScanDiff &diff)
 {
     ScanDiff additions;
 
@@ -52,6 +53,7 @@ int ScanCommand::applyAdditionsOnly(Scanner &scanner, const ScanDiff &diff)
     {
         scanner.apply(additions);
         Output::ok(std::to_string(additions.added.size()) + " added");
+        PlaylistSyncCommand::refresh(context);
     }
     if (!diff.removed.empty())
     {
@@ -86,7 +88,7 @@ int ScanCommand::execute(Context &context, const Args &args)
     printDiff(diff);
     if (args.hasFlag("--yes"))
     {
-        return applyAdditionsOnly(scanner, diff);
+        return applyAdditionsOnly(context, scanner, diff);
     }
     if (!Prompt::confirm("Apply? [y/N] "))
     {
@@ -96,5 +98,6 @@ int ScanCommand::execute(Context &context, const Args &args)
 
     scanner.apply(diff);
     Output::ok(std::to_string(diff.added.size()) + " added, " + std::to_string(diff.removed.size()) + " removed");
+    PlaylistSyncCommand::refresh(context);
     return 0;
 }

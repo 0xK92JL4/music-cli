@@ -1,5 +1,6 @@
 #include "commands/RankCommand.h"
 
+#include "commands/PlaylistSyncCommand.h"
 #include "commands/SongTarget.h"
 #include "services/Ranker.h"
 #include "ui/Output.h"
@@ -34,7 +35,7 @@ int RankCommand::execute(Context &context, const Args &args)
     Ranker ranker(context.library(), context.songs());
 
     ranker.setRank(song, rank);
-    // playlist-sync joins here once PlaylistSync exists
     Output::ok(song.name + ": rank " + Ranks::toString(song.rank) + " -> " + Ranks::toString(rank));
+    PlaylistSyncCommand::refresh(context);
     return 0;
 }
