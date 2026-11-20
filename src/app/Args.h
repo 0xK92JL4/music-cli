@@ -32,4 +32,5 @@ class Args
         const std::string &positional(std::size_t index) const;
         std::size_t positionalCount() const;
         bool hasFlag(const std::string &flag) const;
+        const std::set<std::string> &flags() const;
 };

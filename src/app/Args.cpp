@@ -66,3 +66,8 @@ bool Args::hasFlag(const std::string &flag) const
 {
     return _flags.count(flag) > 0;
 }
+
+const std::set<std::string> &Args::flags() const
+{
+    return _flags;
+}

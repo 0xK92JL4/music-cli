@@ -5,7 +5,7 @@
 /*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
 /*│                                                           ▒▒▒▒▒▒▒▒        │*/
 /*│  Created: 2026/11/19 11:31:37 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
-/*│  Updated: 2026/11/20 10:30:04 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│  Updated: 2026/11/20 11:12:11 by 0xK92JL4                 ▒▒    ▒▒        │*/
 /*│                                                                           │*/
 /*└───────────────────────────────────────────────────────────────────────────┘*/
 
@@ -14,6 +14,10 @@
 #include "commands/CommandRegistry.h"
 #include "core/MusicError.h"
 #include "ui/Output.h"
+
+#include <set>
+
+static const std::set<std::string> GLOBAL_FLAGS = {"--quiet", "--help"};
 
 int main(int argc, char **argv)
 {
@@ -36,6 +40,14 @@ int main(int argc, char **argv)
             Output::error("unknown command: " + args.command());
             registry.printUsage();
             return 1;
+        }
+
+        for (const std::string &flag : args.flags())
+        {
+            if (GLOBAL_FLAGS.count(flag) == 0 && !command->accepts(flag))
+            {
+                throw MusicError("unknown option for '" + command->name() + "': " + flag);
+            }
         }
 
         Context context;

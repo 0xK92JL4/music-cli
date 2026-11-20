@@ -15,6 +15,7 @@
 #include "app/Context.h"
 
 #include <string>
+#include <vector>
 
 class Command
 {
@@ -23,5 +24,8 @@ class Command
 
         virtual std::string name() const = 0;
         virtual std::string usage() const = 0;
+        virtual std::vector<std::string> flags() const = 0;
         virtual int execute(Context &context, const Args &args) = 0;
+
+        bool accepts(const std::string &flag) const;
 };

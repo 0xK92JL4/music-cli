@@ -20,7 +20,12 @@ std::string PingCommand::name() const
 
 std::string PingCommand::usage() const
 {
-    return "ping [word]   dummy command to test the dispatch";
+    return "ping [word] [--warn]   dummy command to test the dispatch";
+}
+
+std::vector<std::string> PingCommand::flags() const
+{
+    return {"--warn"};
 }
 
 int PingCommand::execute(Context &context, const Args &args)
