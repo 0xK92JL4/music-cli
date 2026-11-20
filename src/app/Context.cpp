@@ -5,13 +5,13 @@
 /*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
 /*│                                                           ▒▒▒▒▒▒▒▒        │*/
 /*│  Created: 2026/11/20 10:33:45 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
-/*│  Updated: 2026/11/20 10:33:47 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│  Updated: 2026/11/20 10:52:59 by 0xK92JL4                 ▒▒    ▒▒        │*/
 /*│                                                                           │*/
 /*└───────────────────────────────────────────────────────────────────────────┘*/
 
 #include "app/Context.h"
 
-#include "config/Config.h"
+#include "config/config.h"
 #include "core/MusicError.h"
 
 #include <cstdlib>
@@ -32,9 +32,9 @@ std::string Context::expandHome(const std::string &path)
 }
 
 Context::Context()
-    : _musicDir(expandHome(Config::MUSIC_DIR)),
-      _playlistsDir(expandHome(Config::CMUS_PLAYLISTS_DIR)),
-      _dbPath(expandHome(Config::DB_PATH))
+    : _musicDir(expandHome(Config::MUSIC_DIR))
+    , _playlistsDir(expandHome(Config::CMUS_PLAYLISTS_DIR))
+    , _dbPath(expandHome(Config::DB_PATH))
 {
 }
 

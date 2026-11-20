@@ -9,13 +9,15 @@
 #│                                                                             │#
 #└─────────────────────────────────────────────────────────────────────────────┘#
 
-CXX      ?= g++
+NAME     := music-cli
+
+CXX      := c++
 CXXFLAGS := -std=c++17 -Wall -Wextra -MMD -MP -Isrc
-LDLIBS   :=# -lsqlite3 (added at step 3)
+LDLIBS   :=# -lsqlite3
 
 BUILD       := build
 OBJ_DIR     := $(BUILD)/obj
-BIN         := $(BUILD)/bin/music-cli
+BIN         := $(BUILD)/bin/$(NAME)
 INSTALL_DIR := $(HOME)/.local/bin
 
 SRCS := $(wildcard src/*/*.cpp)
@@ -39,6 +41,6 @@ clean:
 
 install: all
 	mkdir -p $(INSTALL_DIR)
-	install -m 755 $(BIN) $(INSTALL_DIR)/music-cli
+	install -m 755 $(BIN) $(INSTALL_DIR)/$(NAME)
 
 -include $(DEPS)
