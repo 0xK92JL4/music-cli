@@ -35,6 +35,8 @@ Context::Context()
     : _musicDir(expandHome(Config::MUSIC_DIR))
     , _playlistsDir(expandHome(Config::CMUS_PLAYLISTS_DIR))
     , _dbPath(expandHome(Config::DB_PATH))
+    , _database(_dbPath)
+    , _songs(_database)
 {
 }
 
@@ -51,4 +53,14 @@ const std::string &Context::playlistsDir() const
 const std::string &Context::dbPath() const
 {
     return _dbPath;
+}
+
+Database &Context::database()
+{
+    return _database;
+}
+
+SongRepository &Context::songs()
+{
+    return _songs;
 }

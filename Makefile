@@ -13,7 +13,7 @@ NAME     := music-cli
 
 CXX      := c++
 CXXFLAGS := -std=c++17 -Wall -Wextra -MMD -MP -Isrc
-LDLIBS   :=# -lsqlite3
+LDLIBS   := -lsqlite3
 
 BUILD       := build
 OBJ_DIR     := $(BUILD)/obj

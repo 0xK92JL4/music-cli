@@ -11,6 +11,9 @@
 
 #pragma once
 
+#include "db/Database.h"
+#include "db/SongRepository.h"
+
 #include <string>
 
 class Context
@@ -19,6 +22,8 @@ class Context
         std::string _musicDir;
         std::string _playlistsDir;
         std::string _dbPath;
+        Database _database;
+        SongRepository _songs;
 
         static std::string expandHome(const std::string &path);
 
@@ -28,4 +33,6 @@ class Context
         const std::string &musicDir() const;
         const std::string &playlistsDir() const;
         const std::string &dbPath() const;
+        Database &database();
+        SongRepository &songs();
 };
