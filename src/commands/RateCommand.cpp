@@ -9,9 +9,14 @@ std::string RateCommand::name() const
     return "rate";
 }
 
-std::string RateCommand::usage() const
+std::string RateCommand::syntax() const
 {
-    return "rate <id|--current> <score>   set a song's score (any integer, 0-100 is the convention)";
+    return "rate <id|--current> <score>";
+}
+
+std::string RateCommand::description() const
+{
+    return "set a song's score (any integer, 0-100 is the convention)";
 }
 
 std::vector<std::string> RateCommand::flags() const
@@ -21,7 +26,7 @@ std::vector<std::string> RateCommand::flags() const
 
 int RateCommand::execute(Context &context, const Args &args)
 {
-    SongTarget target = SongTarget::resolve(context, args, usage());
+    SongTarget target = SongTarget::resolve(context, args, syntax());
     int score = Parse::integer(target.value(args), "score");
     const Song &song = target.song();
     std::string before = song.score ? std::to_string(*song.score) : "-";

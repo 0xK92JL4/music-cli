@@ -11,9 +11,14 @@ std::string ScanCommand::name() const
     return "scan";
 }
 
-std::string ScanCommand::usage() const
+std::string ScanCommand::syntax() const
 {
-    return "scan [--yes]   sync the database with the files on disk (--yes: add new songs, never delete)";
+    return "scan [--yes]";
+}
+
+std::string ScanCommand::description() const
+{
+    return "sync the database with the files on disk (--yes: add new songs, never delete)";
 }
 
 std::vector<std::string> ScanCommand::flags() const

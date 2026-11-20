@@ -21,6 +21,8 @@
 #include "commands/ScanCommand.h"
 #include "ui/Output.h"
 
+#include <algorithm>
+
 CommandRegistry::CommandRegistry()
 {
     add(std::make_unique<CheckCommand>());
@@ -54,8 +56,16 @@ void CommandRegistry::printUsage() const
 {
     Output::info("usage: music-cli <command> [args] [--quiet]");
     Output::info("");
+    std::size_t width = 0;
+
     for (const auto &entry : _commands)
     {
-        Output::info("  " + entry.second->usage());
+        width = std::max(width, entry.second->syntax().size());
+    }
+    for (const auto &entry : _commands)
+    {
+        std::string syntax = entry.second->syntax();
+
+        Output::info("  " + syntax + std::string(width - syntax.size(), ' ') + "   " + entry.second->description());
     }
 }

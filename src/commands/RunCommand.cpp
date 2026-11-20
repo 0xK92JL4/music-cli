@@ -10,9 +10,14 @@ std::string RunCommand::name() const
     return "run";
 }
 
-std::string RunCommand::usage() const
+std::string RunCommand::syntax() const
 {
-    return "run   check the library, then start cmus";
+    return "run";
+}
+
+std::string RunCommand::description() const
+{
+    return "check the library, then start cmus";
 }
 
 std::vector<std::string> RunCommand::flags() const

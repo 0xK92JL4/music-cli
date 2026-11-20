@@ -35,9 +35,14 @@ std::string GetCommand::name() const
     return "get";
 }
 
-std::string GetCommand::usage() const
+std::string GetCommand::syntax() const
 {
-    return "get <query> [--id-only]   find the closest songs (best 5), --id-only prints only the best id";
+    return "get <query> [--id-only]";
+}
+
+std::string GetCommand::description() const
+{
+    return "find the closest songs (best 5), --id-only prints only the best id";
 }
 
 std::vector<std::string> GetCommand::flags() const
@@ -87,7 +92,7 @@ int GetCommand::execute(Context &context, const Args &args)
     }
     if (query.empty())
     {
-        throw MusicError("usage: " + usage());
+        throw MusicError("usage: " + syntax());
     }
 
     std::vector<Song> matches = Matcher::find(context.songs().all(), query, MAX_RESULTS);

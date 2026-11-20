@@ -10,9 +10,14 @@ std::string PlaylistSyncCommand::name() const
     return "playlist-sync";
 }
 
-std::string PlaylistSyncCommand::usage() const
+std::string PlaylistSyncCommand::syntax() const
 {
-    return "playlist-sync   rewrite the cmus playlists (SS, S, A, B, C, S+, A+) from the database";
+    return "playlist-sync";
+}
+
+std::string PlaylistSyncCommand::description() const
+{
+    return "rewrite the cmus playlists (SS, S, A, B, C, S+, A+) from the database";
 }
 
 std::vector<std::string> PlaylistSyncCommand::flags() const

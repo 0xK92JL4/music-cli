@@ -8,9 +8,14 @@ std::string CheckCommand::name() const
     return "check";
 }
 
-std::string CheckCommand::usage() const
+std::string CheckCommand::syntax() const
 {
-    return "check   verify the database against the files on disk";
+    return "check";
+}
+
+std::string CheckCommand::description() const
+{
+    return "verify the database against the files on disk";
 }
 
 std::vector<std::string> CheckCommand::flags() const

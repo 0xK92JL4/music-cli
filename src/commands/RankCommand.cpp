@@ -10,9 +10,14 @@ std::string RankCommand::name() const
     return "rank";
 }
 
-std::string RankCommand::usage() const
+std::string RankCommand::syntax() const
 {
-    return "rank <id|--current> <SS|S|A|B|C>   change a song's rank and move its file";
+    return "rank <id|--current> <SS|S|A|B|C>";
+}
+
+std::string RankCommand::description() const
+{
+    return "change a song's rank and move its file";
 }
 
 std::vector<std::string> RankCommand::flags() const
@@ -22,7 +27,7 @@ std::vector<std::string> RankCommand::flags() const
 
 int RankCommand::execute(Context &context, const Args &args)
 {
-    SongTarget target = SongTarget::resolve(context, args, usage());
+    SongTarget target = SongTarget::resolve(context, args, syntax());
     Rank rank = Ranks::parse(target.value(args));
     const Song &song = target.song();
 

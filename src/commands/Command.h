@@ -23,7 +23,8 @@ class Command
         virtual ~Command() = default;
 
         virtual std::string name() const = 0;
-        virtual std::string usage() const = 0;
+        virtual std::string syntax() const = 0;      // "rate <id|--current> <score>"
+        virtual std::string description() const = 0; // one line, no syntax
         virtual std::vector<std::string> flags() const = 0;
         virtual int execute(Context &context, const Args &args) = 0;
 

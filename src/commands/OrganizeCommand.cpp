@@ -17,9 +17,14 @@ std::string OrganizeCommand::name() const
     return "organize";
 }
 
-std::string OrganizeCommand::usage() const
+std::string OrganizeCommand::syntax() const
 {
-    return "organize [--dry-run]   move misplaced files to the folder of their database rank";
+    return "organize [--dry-run]";
+}
+
+std::string OrganizeCommand::description() const
+{
+    return "move misplaced files to the folder of their database rank";
 }
 
 std::vector<std::string> OrganizeCommand::flags() const
