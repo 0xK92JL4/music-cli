@@ -11,13 +11,13 @@
 
 #include "commands/CommandRegistry.h"
 
-#include "commands/PingCommand.h"
+#include "commands/CheckCommand.h"
 #include "ui/Output.h"
 
 CommandRegistry::CommandRegistry()
 {
-    add(std::make_unique<PingCommand>());
-    // later: Check, Scan, Organize, PlaylistSync, Get, Rank, Rate, Run
+    add(std::make_unique<CheckCommand>());
+    // later: Scan, Organize, PlaylistSync, Get, Rank, Rate, Run
 }
 
 void CommandRegistry::add(std::unique_ptr<Command> command)
