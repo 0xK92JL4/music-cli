@@ -14,4 +14,7 @@ class CmusClient
 
         // Extracts the "file <path>" line from `cmus-remote -Q` output, "" if there is none.
         static std::string parseFile(const std::string &status);
+
+        // Replaces this process with cmus. Only returns by throwing (cmus not installed...).
+        static void launch();
 };

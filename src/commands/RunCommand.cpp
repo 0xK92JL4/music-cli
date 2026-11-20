@@ -1,0 +1,39 @@
+#include "commands/RunCommand.h"
+
+#include "commands/ReportPrinter.h"
+#include "services/CmusClient.h"
+#include "services/IntegrityChecker.h"
+#include "ui/Output.h"
+
+std::string RunCommand::name() const
+{
+    return "run";
+}
+
+std::string RunCommand::usage() const
+{
+    return "run   check the library, then start cmus";
+}
+
+std::vector<std::string> RunCommand::flags() const
+{
+    return {};
+}
+
+int RunCommand::execute(Context &context, const Args &)
+{
+    IntegrityChecker checker(context.songs(), context.library());
+    Report report = checker.run(CheckMode::Full);
+
+    if (!report.ok())
+    {
+        ReportPrinter::print(report);
+        Output::error("not starting cmus: fix the problems above first");
+        return 1;
+    }
+    ReportPrinter::printWarnings(report);
+
+    context.database().close(); // exec skips destructors, so close the DB ourselves
+    CmusClient::launch();
+    return 1;                   // not reached: launch() replaces the process or throws
+}

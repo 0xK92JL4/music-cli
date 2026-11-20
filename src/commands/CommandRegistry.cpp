@@ -13,9 +13,11 @@
 
 #include "commands/CheckCommand.h"
 #include "commands/GetCommand.h"
+#include "commands/OrganizeCommand.h"
 #include "commands/PlaylistSyncCommand.h"
 #include "commands/RankCommand.h"
 #include "commands/RateCommand.h"
+#include "commands/RunCommand.h"
 #include "commands/ScanCommand.h"
 #include "ui/Output.h"
 
@@ -27,7 +29,8 @@ CommandRegistry::CommandRegistry()
     add(std::make_unique<RankCommand>());
     add(std::make_unique<RateCommand>());
     add(std::make_unique<PlaylistSyncCommand>());
-    // later: Organize, Run
+    add(std::make_unique<OrganizeCommand>());
+    add(std::make_unique<RunCommand>());
 }
 
 void CommandRegistry::add(std::unique_ptr<Command> command)

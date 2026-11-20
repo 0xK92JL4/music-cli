@@ -2,8 +2,11 @@
 
 #include "core/MusicError.h"
 
+#include <cerrno>
 #include <cstdio>
+#include <cstring>
 #include <sstream>
+#include <unistd.h>
 
 namespace
 {
@@ -52,4 +55,15 @@ std::string CmusClient::currentFile()
         throw MusicError("cmus is not playing anything");
     }
     return file;
+}
+
+void CmusClient::launch()
+{
+    char *const arguments[] = {const_cast<char *>("cmus"), nullptr};
+
+    // buffered output is lost on exec
+    std::fflush(stdout);
+    std::fflush(stderr);
+    execvp("cmus", arguments);
+    throw MusicError(std::string("cannot launch cmus: ") + std::strerror(errno));
 }
