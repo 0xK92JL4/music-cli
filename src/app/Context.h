@@ -13,6 +13,7 @@
 
 #include "db/Database.h"
 #include "db/SongRepository.h"
+#include "library/Library.h"
 
 #include <string>
 
@@ -24,6 +25,7 @@ class Context
         std::string _dbPath;
         Database _database;
         SongRepository _songs;
+        Library _library;
 
         static std::string expandHome(const std::string &path);
 
@@ -35,4 +37,5 @@ class Context
         const std::string &dbPath() const;
         Database &database();
         SongRepository &songs();
+        Library &library();
 };

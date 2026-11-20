@@ -37,6 +37,7 @@ Context::Context()
     , _dbPath(expandHome(Config::DB_PATH))
     , _database(_dbPath)
     , _songs(_database)
+    , _library(_musicDir)
 {
 }
 
@@ -63,4 +64,9 @@ Database &Context::database()
 SongRepository &Context::songs()
 {
     return _songs;
+}
+
+Library &Context::library()
+{
+    return _library;
 }

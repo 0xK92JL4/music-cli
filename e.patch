@@ -1,0 +1,256 @@
+diff --git a/src/app/Context.cpp b/src/app/Context.cpp
+index b91f0cc..5f20d3b 100644
+--- a/src/app/Context.cpp
++++ b/src/app/Context.cpp
+@@ -37,6 +37,7 @@ Context::Context()
+     , _dbPath(expandHome(Config::DB_PATH))
+     , _database(_dbPath)
+     , _songs(_database)
++    , _library(_musicDir)
+ {
+ }
+ 
+@@ -64,3 +65,8 @@ SongRepository &Context::songs()
+ {
+     return _songs;
+ }
++
++Library &Context::library()
++{
++    return _library;
++}
+diff --git a/src/app/Context.h b/src/app/Context.h
+index d9da7ee..d8dbe4f 100644
+--- a/src/app/Context.h
++++ b/src/app/Context.h
+@@ -13,6 +13,7 @@
+ 
+ #include "db/Database.h"
+ #include "db/SongRepository.h"
++#include "library/Library.h"
+ 
+ #include <string>
+ 
+@@ -24,6 +25,7 @@ class Context
+         std::string _dbPath;
+         Database _database;
+         SongRepository _songs;
++        Library _library;
+ 
+         static std::string expandHome(const std::string &path);
+ 
+@@ -35,4 +37,5 @@ class Context
+         const std::string &dbPath() const;
+         Database &database();
+         SongRepository &songs();
++        Library &library();
+ };
+diff --git a/src/library/Library.cpp b/src/library/Library.cpp
+new file mode 100644
+index 0000000..91fc445
+--- /dev/null
++++ b/src/library/Library.cpp
+@@ -0,0 +1,144 @@
++#include "library/Library.h"
++
++#include "core/MusicError.h"
++
++#include <algorithm>
++#include <cctype>
++#include <filesystem>
++
++namespace fs = std::filesystem;
++
++namespace
++{
++    bool isMp3(const fs::path &path)
++    {
++        std::string extension = path.extension().string();
++
++        for (char &c : extension)
++        {
++            c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
++        }
++        return extension == ".mp3";
++    }
++
++    // symlink_status, so a dangling symlink still counts as "something is there".
++    bool somethingAt(const std::string &path)
++    {
++        return fs::exists(fs::symlink_status(path));
++    }
++}
++
++Library::Library(const std::string &root)
++    : _root(root)
++{
++}
++
++void Library::requireRoot() const
++{
++    if (!fs::is_directory(_root))
++    {
++        throw MusicError("music directory not found: " + _root + " (is it mounted?)");
++    }
++}
++
++std::string Library::folderPath(Rank rank) const
++{
++    return _root + "/" + Ranks::toString(rank);
++}
++
++std::string Library::path(Rank rank, const std::string &name) const
++{
++    if (name.empty() || name == "." || name == ".." || name.find('/') != std::string::npos)
++    {
++        throw MusicError("invalid song name: '" + name + "'");
++    }
++    return folderPath(rank) + "/" + name;
++}
++
++bool Library::exists(Rank rank, const std::string &name) const
++{
++    return somethingAt(path(rank, name));
++}
++
++LibraryListing Library::list() const
++{
++    LibraryListing listing;
++
++    requireRoot();
++    try
++    {
++        for (Rank rank : Ranks::all())
++        {
++            std::string folder = folderPath(rank);
++
++            if (!fs::is_directory(folder))
++            {
++                continue; // a rank folder that does not exist yet is simply empty
++            }
++            for (const fs::directory_entry &entry : fs::directory_iterator(folder))
++            {
++                std::string name = entry.path().filename().string();
++                std::string shown = Ranks::toString(rank) + "/" + name;
++
++                if (entry.is_directory())
++                {
++                    listing.warnings.push_back(shown + ": subfolder (not scanned)");
++                }
++                else if (!isMp3(entry.path()))
++                {
++                    listing.warnings.push_back(shown + ": not an mp3 file");
++                }
++                else if (!entry.is_regular_file())
++                {
++                    listing.warnings.push_back(shown + ": not a regular file");
++                }
++                else
++                {
++                    listing.songs.push_back({name, rank});
++                }
++            }
++        }
++    }
++    catch (const fs::filesystem_error &error)
++    {
++        throw MusicError(std::string("cannot read music directory: ") + error.what());
++    }
++
++    // directory_iterator order is unspecified, sort for stable output.
++    std::sort(listing.songs.begin(), listing.songs.end(),
++        [](const LibraryEntry &a, const LibraryEntry &b)
++        {
++            if (a.name != b.name)
++            {
++                return a.name < b.name;
++            }
++            return a.rank < b.rank;
++        });
++    std::sort(listing.warnings.begin(), listing.warnings.end());
++    return listing;
++}
++
++void Library::move(const std::string &name, Rank from, Rank to)
++{
++    std::string source = path(from, name);
++    std::string target = path(to, name);
++
++    if (!somethingAt(source))
++    {
++        throw MusicError("file not found: " + source);
++    }
++    if (somethingAt(target))
++    {
++        throw MusicError("'" + name + "' already exists in " + Ranks::toString(to));
++    }
++
++    try
++    {
++        fs::create_directories(folderPath(to));
++        fs::rename(source, target);
++    }
++    catch (const fs::filesystem_error &error)
++    {
++        throw MusicError("cannot move '" + name + "' to " + Ranks::toString(to) + ": " + error.code().message());
++    }
++}
+diff --git a/src/library/Library.h b/src/library/Library.h
+new file mode 100644
+index 0000000..ae3fb5a
+--- /dev/null
++++ b/src/library/Library.h
+@@ -0,0 +1,26 @@
++#pragma once
++
++#include "core/Rank.h"
++#include "library/LibraryEntry.h"
++
++#include <string>
++
++// The only place that knows how a song maps to a path: <root>/<RANK>/<name>.
++// Construction never touches the disk, so a missing root only fails when it is used.
++class Library
++{
++    private:
++        std::string _root;
++
++        void requireRoot() const;
++
++    public:
++        explicit Library(const std::string &root);
++
++        std::string folderPath(Rank rank) const;
++        std::string path(Rank rank, const std::string &name) const; // throws on a name that is not a plain filename
++        bool exists(Rank rank, const std::string &name) const;
++
++        LibraryListing list() const;                                // walks SS, S, A, B, C only
++        void move(const std::string &name, Rank from, Rank to);     // refuses to overwrite
++};
+diff --git a/src/library/LibraryEntry.h b/src/library/LibraryEntry.h
+new file mode 100644
+index 0000000..a5b8601
+--- /dev/null
++++ b/src/library/LibraryEntry.h
+@@ -0,0 +1,21 @@
++#pragma once
++
++#include "core/Rank.h"
++
++#include <string>
++#include <vector>
++
++// An mp3 found on disk. `rank` is the folder it currently sits in, not necessarily its DB rank.
++struct LibraryEntry
++{
++    std::string name;
++    Rank rank;
++};
++
++// Result of walking the rank folders: the songs found, plus what was skipped and why
++// (e.g. "S/notes.txt: not an mp3 file"). Never printed here, the caller decides.
++struct LibraryListing
++{
++    std::vector<LibraryEntry> songs;
++    std::vector<std::string> warnings;
++};
