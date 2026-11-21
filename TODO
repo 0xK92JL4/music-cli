@@ -1,7 +1,3 @@
-music-cli get --current [--name-only|--rank-only|--score-only]
-
-music-cli run --terminal or --new-window
-
 get sorted by score ?
 get top 10 ?
 get bottom 10 ?
