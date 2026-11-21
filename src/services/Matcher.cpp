@@ -71,7 +71,7 @@ namespace
             }
             else
             {
-                result += static_cast<char>(std::tolower(c));
+                result += static_cast<char>(c >= 'A' && c <= 'Z' ? c + ('a' - 'A') : c);
             }
         }
         return result;

@@ -24,18 +24,23 @@ SongTarget::SongTarget(const Song &song, std::size_t valueIndex, const std::stri
 {
 }
 
+Song SongTarget::current(Context &context)
+{
+    std::string name = std::filesystem::path(CmusClient::currentFile()).filename().string();
+    std::optional<Song> song = context.songs().findByName(name);
+
+    if (!song)
+    {
+        throw MusicError("'" + name + "' is playing but is not in the database (run 'music-cli scan')");
+    }
+    return *song;
+}
+
 SongTarget SongTarget::resolve(Context &context, const Args &args, const std::string &usage)
 {
     if (args.hasFlag("--current"))
     {
-        std::string name = std::filesystem::path(CmusClient::currentFile()).filename().string();
-        std::optional<Song> song = context.songs().findByName(name);
-
-        if (!song)
-        {
-            throw MusicError("'" + name + "' is playing but is not in the database (run 'music-cli scan')");
-        }
-        return SongTarget(*song, 0, usage);
+        return SongTarget(current(context), 0, usage);
     }
 
     if (args.positionalCount() == 0)

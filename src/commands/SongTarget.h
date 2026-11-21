@@ -28,6 +28,7 @@ class SongTarget
         SongTarget(const Song &song, std::size_t valueIndex, const std::string &usage);
 
     public:
+        static Song current(Context &context); // the song cmus is playing, throws if it is not in the DB
         static SongTarget resolve(Context &context, const Args &args, const std::string &usage);
 
         const Song &song() const;

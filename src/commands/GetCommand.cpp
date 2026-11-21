@@ -11,33 +11,16 @@
 
 #include "commands/GetCommand.h"
 
+#include "commands/SongTarget.h"
 #include "core/MusicError.h"
 #include "services/Matcher.h"
 #include "ui/Output.h"
+#include "ui/Text.h"
 
 namespace
 {
     static const std::size_t MAX_RESULTS = 5;
     static const std::size_t COLUMN_GAP = 4;
-
-    std::size_t displayWidth(const std::string &text)
-    {
-        std::size_t width = 0;
-
-        for (unsigned char c : text)
-        {
-            if ((c & 0xC0) != 0x80)
-            {
-                ++width;
-            }
-        }
-        return width;
-    }
-
-    std::string pad(const std::string &text, std::size_t width)
-    {
-        return text + std::string(width - displayWidth(text), ' ');
-    }
 }
 
 std::string GetCommand::name() const
@@ -47,17 +30,17 @@ std::string GetCommand::name() const
 
 std::string GetCommand::syntax() const
 {
-    return "get <query> [--id-only]";
+    return "get <query|--current> [--id-only]";
 }
 
 std::string GetCommand::description() const
 {
-    return "find the closest songs (best 5), --id-only prints only the best id";
+    return "find the closest songs (best 5), or the song playing now; --id-only prints only the best id";
 }
 
 std::vector<std::string> GetCommand::flags() const
 {
-    return {"--id-only"};
+    return {"--id-only", "--current"};
 }
 
 void GetCommand::printTable(const std::vector<Song> &songs)
@@ -74,7 +57,7 @@ void GetCommand::printTable(const std::vector<Song> &songs)
     {
         for (std::size_t i = 0; i < row.size(); ++i)
         {
-            widths[i] = std::max(widths[i], displayWidth(row[i]));
+            widths[i] = std::max(widths[i], Text::width(row[i]));
         }
     }
     for (const auto &row : rows)
@@ -85,7 +68,7 @@ void GetCommand::printTable(const std::vector<Song> &songs)
         {
             bool last = i + 1 == row.size();
 
-            line += last ? row[i] : pad(row[i], widths[i] + COLUMN_GAP);
+            line += last ? row[i] : Text::pad(row[i], widths[i] + COLUMN_GAP);
         }
         Output::info(line);
     }
@@ -93,18 +76,30 @@ void GetCommand::printTable(const std::vector<Song> &songs)
 
 int GetCommand::execute(Context &context, const Args &args)
 {
-    std::string query;
+    std::vector<Song> matches;
 
-    for (std::size_t i = 0; i < args.positionalCount(); ++i)
+    if (args.hasFlag("--current"))
     {
-        query += (i == 0 ? "" : " ") + args.positional(i);
+        if (args.positionalCount() > 0)
+        {
+            throw MusicError("usage: " + syntax());
+        }
+        matches.push_back(SongTarget::current(context));
     }
-    if (query.empty())
+    else
     {
-        throw MusicError("usage: " + syntax());
-    }
+        std::string query;
 
-    std::vector<Song> matches = Matcher::find(context.songs().all(), query, MAX_RESULTS);
+        for (std::size_t i = 0; i < args.positionalCount(); ++i)
+        {
+            query += (i == 0 ? "" : " ") + args.positional(i);
+        }
+        if (query.empty())
+        {
+            throw MusicError("usage: " + syntax());
+        }
+        matches = Matcher::find(context.songs().all(), query, MAX_RESULTS);
+    }
 
     if (matches.empty())
     {

@@ -14,6 +14,7 @@
 #include "commands/CommandRegistry.h"
 #include "core/MusicError.h"
 #include "ui/Output.h"
+#include "ui/Text.h"
 
 #include <set>
 
@@ -21,6 +22,8 @@ static const std::set<std::string> GLOBAL_FLAGS = {"--quiet", "--help"};
 
 int main(int argc, char **argv)
 {
+    Text::initLocale();
+
     try
     {
         Args args(argc, argv);
