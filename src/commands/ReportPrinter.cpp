@@ -18,6 +18,12 @@
 namespace
 {
     static const std::size_t MAX_SHOWN = 10;
+    static const std::size_t MAX_SHOWN_NOTIFICATION = 3; // a popup has room for a few lines
+
+    std::size_t limit()
+    {
+        return Output::notifying() ? MAX_SHOWN_NOTIFICATION : MAX_SHOWN;
+    }
 
     std::string countOf(std::size_t count, const std::string &label)
     {
@@ -73,7 +79,7 @@ void ReportPrinter::printWarnings(const Report &report)
 
 void ReportPrinter::printWarnings(const std::vector<std::string> &warnings)
 {
-    std::size_t shown = std::min(warnings.size(), MAX_SHOWN);
+    std::size_t shown = std::min(warnings.size(), limit());
 
     for (std::size_t i = 0; i < shown; ++i)
     {
@@ -87,7 +93,7 @@ void ReportPrinter::printWarnings(const std::vector<std::string> &warnings)
 
 void ReportPrinter::print(const Report &report)
 {
-    std::size_t shown = std::min(report.errors.size(), MAX_SHOWN);
+    std::size_t shown = std::min(report.errors.size(), limit());
 
     for (std::size_t i = 0; i < shown; ++i)
     {

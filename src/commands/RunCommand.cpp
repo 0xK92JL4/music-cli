@@ -11,6 +11,7 @@
 
 #include "commands/RunCommand.h"
 #include "commands/ReportPrinter.h"
+#include "config/config.h"
 #include "services/CmusClient.h"
 #include "services/IntegrityChecker.h"
 #include "ui/Output.h"
@@ -22,20 +23,20 @@ std::string RunCommand::name() const
 
 std::string RunCommand::syntax() const
 {
-    return "run";
+    return "run [--new-window]";
 }
 
 std::string RunCommand::description() const
 {
-    return "check the library, then start cmus";
+    return "check the library, then start cmus (--new-window: in a new terminal window)";
 }
 
 std::vector<std::string> RunCommand::flags() const
 {
-    return {};
+    return {"--new-window"};
 }
 
-int RunCommand::execute(Context &context, const Args &)
+int RunCommand::execute(Context &context, const Args &args)
 {
     IntegrityChecker checker(context.songs(), context.library());
     Report report = checker.run(CheckMode::Full);
@@ -48,7 +49,16 @@ int RunCommand::execute(Context &context, const Args &)
     }
     ReportPrinter::printWarnings(report);
 
+    std::vector<std::string> command;
+
+    if (args.hasFlag("--new-window"))
+    {
+        command.assign(std::begin(Config::TERMINAL), std::end(Config::TERMINAL));
+    }
+    command.push_back("cmus");
+
     context.database().close();
-    CmusClient::launch();
+    Output::flushNotification();
+    CmusClient::launch(command);
     return 1;
 }

@@ -12,6 +12,7 @@
 #pragma once
 
 #include <string>
+#include <vector>
 
 class CmusClient
 {
@@ -21,5 +22,5 @@ class CmusClient
     public:
         static std::string currentFile();
         static std::string parseFile(const std::string &status);
-        static void launch();
+        static void launch(const std::vector<std::string> &command);
 };

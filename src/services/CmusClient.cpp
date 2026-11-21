@@ -67,12 +67,18 @@ std::string CmusClient::currentFile()
     return file;
 }
 
-void CmusClient::launch()
+void CmusClient::launch(const std::vector<std::string> &command)
 {
-    char *const arguments[] = {const_cast<char *>("cmus"), nullptr};
+    std::vector<char *> arguments;
+
+    for (const std::string &word : command)
+    {
+        arguments.push_back(const_cast<char *>(word.c_str()));
+    }
+    arguments.push_back(nullptr);
 
     std::fflush(stdout);
     std::fflush(stderr);
-    execvp("cmus", arguments);
-    throw MusicError(std::string("cannot launch cmus: ") + std::strerror(errno));
+    execvp(arguments[0], arguments.data());
+    throw MusicError("cannot launch '" + command[0] + "': " + std::strerror(errno));
 }

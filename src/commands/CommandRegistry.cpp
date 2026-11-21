@@ -54,7 +54,11 @@ Command *CommandRegistry::find(const std::string &name) const
 
 void CommandRegistry::printUsage() const
 {
-    Output::info("usage: music-cli <command> [args] [--quiet]");
+    if (Output::notifying())
+    {
+        return;
+    }
+    Output::info("usage: music-cli <command> [args] [--quiet] [--notify]");
     Output::info("");
     std::size_t width = 0;
 

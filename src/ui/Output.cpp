@@ -11,6 +11,11 @@
 
 #include "ui/Output.h"
 
+#include "config/config.h"
+
+#include <cstdlib>
+#include <fcntl.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
 namespace
@@ -22,6 +27,9 @@ namespace
 }
 
 bool Output::_quiet = false;
+bool Output::_notify = false;
+std::string Output::_title;
+std::vector<Output::Entry> Output::_entries;
 
 void Output::setQuiet(bool quiet)
 {
@@ -55,7 +63,7 @@ void Output::info(const std::string &message)
 {
     if (!_quiet)
     {
-        print(stdout, "", "", message);
+        emit(Level::Info, message);
     }
 }
 
@@ -63,7 +71,7 @@ void Output::ok(const std::string &message)
 {
     if (!_quiet)
     {
-        print(stdout, COLOR_GREEN, "✓", message);
+        emit(Level::Ok, message);
     }
 }
 
@@ -71,11 +79,133 @@ void Output::warn(const std::string &message)
 {
     if (!_quiet)
     {
-        print(stdout, COLOR_YELLOW, "!", message);
+        emit(Level::Warn, message);
     }
 }
 
 void Output::error(const std::string &message)
 {
-    print(stderr, COLOR_RED, "✗", message);
+    emit(Level::Error, message);
+}
+
+void Output::emit(Level level, const std::string &message)
+{
+    Entry entry{level, message};
+
+    if (_notify)
+    {
+        _entries.push_back(entry);
+        return;
+    }
+    printEntry(entry);
+}
+
+void Output::printEntry(const Entry &entry)
+{
+    switch (entry.level)
+    {
+        case Level::Info:
+            print(stdout, "", "", entry.text);
+            break;
+        case Level::Ok:
+            print(stdout, COLOR_GREEN, "✓", entry.text);
+            break;
+        case Level::Warn:
+            print(stdout, COLOR_YELLOW, "!", entry.text);
+            break;
+        case Level::Error:
+            print(stderr, COLOR_RED, "✗", entry.text);
+            break;
+    }
+}
+
+std::string Output::plain(const Entry &entry)
+{
+    switch (entry.level)
+    {
+        case Level::Ok:
+            return "✓ " + entry.text;
+        case Level::Warn:
+            return "! " + entry.text;
+        case Level::Error:
+            return "✗ " + entry.text;
+        case Level::Info:
+            break;
+    }
+    return entry.text;
+}
+
+// notify-send is started without a shell, so quotes or $(...) in a song name are just text.
+bool Output::send(const std::string &body, bool critical)
+{
+    pid_t pid = fork();
+
+    if (pid < 0)
+    {
+        return false;
+    }
+    if (pid == 0)
+    {
+        int devNull = open("/dev/null", O_WRONLY);
+        const char *arguments[] = {Config::NOTIFY, "-u", critical ? "critical" : "normal", "-a", "music-cli",
+                                   "--", _title.c_str(), body.c_str(), nullptr};
+
+        if (devNull >= 0)
+        {
+            dup2(devNull, STDOUT_FILENO);
+            dup2(devNull, STDERR_FILENO);
+        }
+        execvp(arguments[0], const_cast<char *const *>(arguments));
+        _exit(127);
+    }
+
+    int status = 0;
+
+    waitpid(pid, &status, 0);
+    return WIFEXITED(status) && WEXITSTATUS(status) == 0;
+}
+
+void Output::setNotify(bool enabled, const std::string &title)
+{
+    static bool registered = false;
+
+    _notify = enabled;
+    _title = title;
+    if (enabled && !registered)
+    {
+        std::atexit(flushNotification); // not run by exec, so run() flushes by hand
+        registered = true;
+    }
+}
+
+bool Output::notifying()
+{
+    return _notify;
+}
+
+void Output::flushNotification()
+{
+    std::vector<Entry> entries;
+    std::string body;
+    bool critical = false;
+
+    if (!_notify || _entries.empty())
+    {
+        return;
+    }
+    entries.swap(_entries);
+
+    for (const Entry &entry : entries)
+    {
+        body += (body.empty() ? "" : "\n") + plain(entry);
+        critical = critical || entry.level == Level::Error;
+    }
+    if (!send(body, critical))
+    {
+        _notify = false; // no notification possible: show the messages in the terminal instead
+        for (const Entry &entry : entries)
+        {
+            printEntry(entry);
+        }
+    }
 }

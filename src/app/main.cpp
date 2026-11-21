@@ -18,7 +18,7 @@
 
 #include <set>
 
-static const std::set<std::string> GLOBAL_FLAGS = {"--quiet", "--help"};
+static const std::set<std::string> GLOBAL_FLAGS = {"--quiet", "--notify", "--help"};
 
 int main(int argc, char **argv)
 {
@@ -30,6 +30,8 @@ int main(int argc, char **argv)
         CommandRegistry registry;
 
         Output::setQuiet(args.hasFlag("--quiet"));
+        Output::setNotify(args.hasFlag("--notify"),
+            "music-cli" + (args.command().empty() ? "" : " " + args.command()));
 
         if (args.command().empty())
         {
