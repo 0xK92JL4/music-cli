@@ -1,4 +1,4 @@
-music-cli get --current
+music-cli get --current [--name-only|--rank-only|--score-only]
 
 music-cli run --terminal or --new-window
 
@@ -10,13 +10,3 @@ stats ?
 
 colors / tables
 prettier outputs
-
-fix indentation with character that takes 2width instead of 1:
-ugo@chad:~$ music-cli get kyusei
-ID     MATCH                                                      RANK    SCORE
-253    [Official Video] Yousei Teikoku - Kyusei Άργυρóϛ - 妖精帝國    SS      -
-48     01 Serenity                                                C       -
-47     01 See You Again                                           A       -
-277    russia-hardbass-crazy-dance                                A       -
-256    berserk-2016-op-inferno-full                               S       89
-
