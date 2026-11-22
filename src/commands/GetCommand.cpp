@@ -5,7 +5,7 @@
 /*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
 /*│                                                           ▒▒▒▒▒▒▒▒        │*/
 /*│  Created: 2026/11/20 22:55:13 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
-/*│  Updated: 2026/11/22 14:11:30 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│  Updated: 2026/11/22 14:21:04 by 0xK92JL4                 ▒▒    ▒▒        │*/
 /*│                                                                           │*/
 /*└───────────────────────────────────────────────────────────────────────────┘*/
 
@@ -160,6 +160,10 @@ void GetCommand::printTable(const std::vector<Song> &songs, const std::vector<in
             else if (i == 0)
             {
                 style = Color::pink();
+            }
+            else if (i == 1 && similarities.empty())
+            {
+                style = Color::blue();
             }
             else if (i == 1 && r - 1 < similarities.size())
             {
