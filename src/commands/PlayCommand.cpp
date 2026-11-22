@@ -1,3 +1,14 @@
+/*┌───────────────────────────────────────────────────────────────────────────┐*/
+/*│                                                                           │*/
+/*│  PlayCommand.cpp                                        ▒▒▒▒    ▒▒▒▒      │*/
+/*│                                                         ▒▒▒▒    ▒▒▒▒      │*/
+/*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
+/*│                                                           ▒▒▒▒▒▒▒▒        │*/
+/*│  Created: 2026/11/22 13:53:23 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
+/*│  Updated: 2026/11/22 13:53:28 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│                                                                           │*/
+/*└───────────────────────────────────────────────────────────────────────────┘*/
+
 #include "commands/PlayCommand.h"
 
 #include "core/MusicError.h"
@@ -21,7 +32,6 @@ namespace
             });
     }
 
-    // A number is a song id, anything else is a query for the closest title.
     Song resolve(Context &context, const std::string &query)
     {
         if (isNumber(query))

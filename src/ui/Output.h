@@ -5,7 +5,7 @@
 /*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
 /*│                                                           ▒▒▒▒▒▒▒▒        │*/
 /*│  Created: 2026/11/20 10:37:15 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
-/*│  Updated: 2026/11/20 10:52:03 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│  Updated: 2026/11/22 13:55:01 by 0xK92JL4                 ▒▒    ▒▒        │*/
 /*│                                                                           │*/
 /*└───────────────────────────────────────────────────────────────────────────┘*/
 
@@ -47,8 +47,6 @@ class Output
     public:
         static void setQuiet(bool quiet);
 
-        // In notify mode messages are collected and sent as one desktop notification at exit
-        // (or on flushNotification). If no notification can be sent they are printed instead.
         static void setNotify(bool enabled, const std::string &title);
         static bool notifying();
         static void flushNotification();

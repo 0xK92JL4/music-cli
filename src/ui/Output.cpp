@@ -5,7 +5,7 @@
 /*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
 /*│                                                           ▒▒▒▒▒▒▒▒        │*/
 /*│  Created: 2026/11/20 10:37:27 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
-/*│  Updated: 2026/11/20 10:37:29 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│  Updated: 2026/11/22 13:55:56 by 0xK92JL4                 ▒▒    ▒▒        │*/
 /*│                                                                           │*/
 /*└───────────────────────────────────────────────────────────────────────────┘*/
 
@@ -13,9 +13,9 @@
 
 #include "config/config.h"
 #include "core/Process.h"
+#include "ui/Color.h"
 
 #include <cstdlib>
-#include <unistd.h>
 
 namespace
 {
@@ -24,7 +24,6 @@ namespace
     static const char *const COLOR_RED = "\033[31m";
     static const char *const COLOR_RESET = "\033[0m";
 
-    // Notification bodies are markup: a bare & or < in a song title would be eaten or break the popup.
     std::string escapeMarkup(const std::string &text)
     {
         std::string result;
@@ -64,7 +63,7 @@ void Output::setQuiet(bool quiet)
 
 void Output::print(std::FILE *stream, const char *color, const char *symbol, const std::string &message)
 {
-    bool useColor = isatty(fileno(stream)) != 0;
+    bool useColor = Color::enabled(stream);
 
     if (stream == stderr)
     {
@@ -161,7 +160,6 @@ std::string Output::plain(const Entry &entry)
     return entry.text;
 }
 
-// notify-send is started without a shell, so quotes or $(...) in a song name are just text.
 bool Output::send(const std::string &body, bool critical)
 {
     return Process::run({Config::NOTIFY, "-u", critical ? "critical" : "normal", "-a", "music-cli", "--", _title, body},
@@ -176,7 +174,7 @@ void Output::setNotify(bool enabled, const std::string &title)
     _title = title;
     if (enabled && !registered)
     {
-        std::atexit(flushNotification); // not run by exec, so run() flushes by hand
+        std::atexit(flushNotification);
         registered = true;
     }
 }
@@ -205,7 +203,7 @@ void Output::flushNotification()
     }
     if (!send(body, critical))
     {
-        _notify = false; // no notification possible: show the messages in the terminal instead
+        _notify = false;
         for (const Entry &entry : entries)
         {
             printEntry(entry);

@@ -5,7 +5,7 @@
 /*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
 /*│                                                           ▒▒▒▒▒▒▒▒        │*/
 /*│  Created: 2026/11/20 22:56:38 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
-/*│  Updated: 2026/11/20 22:56:43 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│  Updated: 2026/11/22 13:52:57 by 0xK92JL4                 ▒▒    ▒▒        │*/
 /*│                                                                           │*/
 /*└───────────────────────────────────────────────────────────────────────────┘*/
 
@@ -18,7 +18,7 @@
 namespace
 {
     static const std::size_t MAX_SHOWN = 10;
-    static const std::size_t MAX_SHOWN_NOTIFICATION = 3; // a popup has room for a few lines
+    static const std::size_t MAX_SHOWN_NOTIFICATION = 3;
 
     std::size_t limit()
     {

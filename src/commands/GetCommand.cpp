@@ -5,7 +5,7 @@
 /*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
 /*│                                                           ▒▒▒▒▒▒▒▒        │*/
 /*│  Created: 2026/11/20 22:55:13 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
-/*│  Updated: 2026/11/21 19:50:12 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│  Updated: 2026/11/22 13:52:15 by 0xK92JL4                 ▒▒    ▒▒        │*/
 /*│                                                                           │*/
 /*└───────────────────────────────────────────────────────────────────────────┘*/
 
@@ -14,6 +14,7 @@
 #include "commands/SongTarget.h"
 #include "core/MusicError.h"
 #include "services/Matcher.h"
+#include "ui/Color.h"
 #include "ui/Output.h"
 #include "ui/Text.h"
 
@@ -61,7 +62,6 @@ namespace
         return song.score ? std::to_string(*song.score) : "-";
     }
 
-    // The one field asked for with a --xxx-only flag, if any.
     std::optional<Field> requestedField(const Args &args)
     {
         std::optional<Field> requested;
@@ -81,7 +81,6 @@ namespace
         return requested;
     }
 
-    // A popup uses a proportional font, so padding with spaces cannot align columns there.
     void printCompact(const std::vector<Song> &songs)
     {
         for (const Song &song : songs)
@@ -112,7 +111,7 @@ std::vector<std::string> GetCommand::flags() const
     return {"--id-only", "--name-only", "--rank-only", "--score-only", "--current"};
 }
 
-void GetCommand::printTable(const std::vector<Song> &songs)
+void GetCommand::printTable(const std::vector<Song> &songs, const std::vector<int> &similarities)
 {
     std::vector<std::vector<std::string>> rows = {{"ID", "MATCH", "RANK", "SCORE"}};
     std::vector<std::size_t> widths(4, 0);
@@ -129,15 +128,25 @@ void GetCommand::printTable(const std::vector<Song> &songs)
             widths[i] = std::max(widths[i], Text::width(row[i]));
         }
     }
-    for (const auto &row : rows)
+    for (std::size_t r = 0; r < rows.size(); ++r)
     {
         std::string line;
 
-        for (std::size_t i = 0; i < row.size(); ++i)
+        for (std::size_t i = 0; i < rows[r].size(); ++i)
         {
-            bool last = i + 1 == row.size();
+            bool last = i + 1 == rows[r].size();
+            std::string style;
+            std::size_t padding = last ? 0 : widths[i] + COLUMN_GAP - Text::width(rows[r][i]);
 
-            line += last ? row[i] : Text::pad(row[i], widths[i] + COLUMN_GAP);
+            if (r == 0)
+            {
+                style = Color::bold();
+            }
+            else if (i == 1 && r - 1 < similarities.size())
+            {
+                style = Color::heat(similarities[r - 1]);
+            }
+            line += Color::paint(rows[r][i], style) + std::string(padding, ' ');
         }
         Output::info(line);
     }
@@ -147,6 +156,7 @@ int GetCommand::execute(Context &context, const Args &args)
 {
     std::optional<Field> only = requestedField(args);
     std::vector<Song> matches;
+    std::vector<int> similarities;
 
     if (args.hasFlag("--current"))
     {
@@ -169,6 +179,10 @@ int GetCommand::execute(Context &context, const Args &args)
             throw MusicError("usage: " + syntax());
         }
         matches = Matcher::find(context.songs().all(), query, MAX_RESULTS);
+        for (const Song &song : matches)
+        {
+            similarities.push_back(Matcher::similarity(song, query));
+        }
     }
 
     if (matches.empty())
@@ -186,6 +200,6 @@ int GetCommand::execute(Context &context, const Args &args)
         printCompact(matches);
         return 0;
     }
-    printTable(matches);
+    printTable(matches, similarities);
     return 0;
 }

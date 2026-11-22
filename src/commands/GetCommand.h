@@ -17,7 +17,7 @@
 class GetCommand : public Command
 {
     private:
-        static void printTable(const std::vector<Song> &songs);
+        static void printTable(const std::vector<Song> &songs, const std::vector<int> &similarities);
 
     public:
         std::string name() const override;
