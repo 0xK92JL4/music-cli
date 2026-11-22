@@ -24,6 +24,33 @@ namespace
     static const char *const COLOR_YELLOW = "\033[33m";
     static const char *const COLOR_RED = "\033[31m";
     static const char *const COLOR_RESET = "\033[0m";
+
+    // Notification bodies are markup: a bare & or < in a song title would be eaten or break the popup.
+    std::string escapeMarkup(const std::string &text)
+    {
+        std::string result;
+
+        for (char c : text)
+        {
+            if (c == '&')
+            {
+                result += "&amp;";
+            }
+            else if (c == '<')
+            {
+                result += "&lt;";
+            }
+            else if (c == '>')
+            {
+                result += "&gt;";
+            }
+            else
+            {
+                result += c;
+            }
+        }
+        return result;
+    }
 }
 
 bool Output::_quiet = false;
@@ -197,7 +224,7 @@ void Output::flushNotification()
 
     for (const Entry &entry : entries)
     {
-        body += (body.empty() ? "" : "\n") + plain(entry);
+        body += (body.empty() ? "" : "\n") + escapeMarkup(plain(entry));
         critical = critical || entry.level == Level::Error;
     }
     if (!send(body, critical))

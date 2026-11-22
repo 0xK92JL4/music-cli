@@ -80,6 +80,16 @@ namespace
         }
         return requested;
     }
+
+    // A popup uses a proportional font, so padding with spaces cannot align columns there.
+    void printCompact(const std::vector<Song> &songs)
+    {
+        for (const Song &song : songs)
+        {
+            Output::info(valueOf(song, Field::Name) + " (" + valueOf(song, Field::Rank) + ", "
+                + valueOf(song, Field::Score) + ")");
+        }
+    }
 }
 
 std::string GetCommand::name() const
@@ -169,6 +179,11 @@ int GetCommand::execute(Context &context, const Args &args)
     if (only)
     {
         Output::info(valueOf(matches[0], *only));
+        return 0;
+    }
+    if (Output::notifying())
+    {
+        printCompact(matches);
         return 0;
     }
     printTable(matches);
