@@ -5,7 +5,7 @@
 /*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
 /*│                                                           ▒▒▒▒▒▒▒▒        │*/
 /*│  Created: 2026/11/20 22:55:13 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
-/*│  Updated: 2026/11/22 13:52:15 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│  Updated: 2026/11/22 14:11:30 by 0xK92JL4                 ▒▒    ▒▒        │*/
 /*│                                                                           │*/
 /*└───────────────────────────────────────────────────────────────────────────┘*/
 
@@ -89,6 +89,21 @@ namespace
                 + valueOf(song, Field::Score) + ")");
         }
     }
+
+    std::string rankColor(const std::string &rank)
+    {
+        if (rank == "SS")
+            return Color::gold();
+        if (rank == "S")
+            return Color::silver();
+        if (rank == "A")
+            return Color::green();
+        if (rank == "B")
+            return Color::blue();
+        if (rank == "C")
+            return Color::purple();
+        return "";
+    }
 }
 
 std::string GetCommand::name() const
@@ -142,9 +157,21 @@ void GetCommand::printTable(const std::vector<Song> &songs, const std::vector<in
             {
                 style = Color::bold();
             }
+            else if (i == 0)
+            {
+                style = Color::pink();
+            }
             else if (i == 1 && r - 1 < similarities.size())
             {
                 style = Color::heat(similarities[r - 1]);
+            }
+            else if (i == 2)
+            {
+                style = rankColor(rows[r][i]);
+            }
+            else if (i == 3 && songs[r - 1].score)
+            {
+                style = Color::heat(*songs[r - 1].score);
             }
             line += Color::paint(rows[r][i], style) + std::string(padding, ' ');
         }

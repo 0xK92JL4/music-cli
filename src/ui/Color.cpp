@@ -65,3 +65,33 @@ std::string Color::paint(const std::string &text, const std::string &sequence)
     }
     return sequence + text + reset();
 }
+
+std::string Color::gold()
+{
+    return supports256Colors() ? "\033[38;5;220m" : "\033[33m";
+}
+
+std::string Color::silver()
+{
+    return supports256Colors() ? "\033[38;5;250m" : "\033[37m";
+}
+
+std::string Color::green()
+{
+    return supports256Colors() ? "\033[38;5;46m" : "\033[32m";
+}
+
+std::string Color::blue()
+{
+    return supports256Colors() ? "\033[38;5;39m" : "\033[34m";
+}
+
+std::string Color::purple()
+{
+    return supports256Colors() ? "\033[38;5;135m" : "\033[35m";
+}
+
+std::string Color::pink()
+{
+    return supports256Colors() ? "\033[38;5;213m" : "\033[35m";
+}
