@@ -11,6 +11,7 @@
 
 #include "services/CmusClient.h"
 #include "core/MusicError.h"
+#include "core/Process.h"
 
 #include <cerrno>
 #include <cstdio>
@@ -81,4 +82,12 @@ void CmusClient::launch(const std::vector<std::string> &command)
     std::fflush(stderr);
     execvp(arguments[0], arguments.data());
     throw MusicError("cannot launch '" + command[0] + "': " + std::strerror(errno));
+}
+
+void CmusClient::play(const std::string &path)
+{
+    if (Process::run({"cmus-remote", "-f", path}, true) != 0)
+    {
+        throw MusicError("cannot reach cmus (is it running? is cmus-remote installed?)");
+    }
 }

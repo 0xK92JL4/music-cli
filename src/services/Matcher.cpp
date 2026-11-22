@@ -176,3 +176,11 @@ std::vector<Song> Matcher::find(const std::vector<Song> &songs, const std::strin
     }
     return result;
 }
+
+bool Matcher::isClose(const Song &song, const std::string &query)
+{
+    std::string needle = fold(query);
+    Candidate candidate = rate(song, needle);
+
+    return candidate.tier != Fuzzy || candidate.cost <= std::max<std::size_t>(1, needle.size() / 4);
+}

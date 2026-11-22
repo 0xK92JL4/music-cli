@@ -12,10 +12,9 @@
 #include "ui/Output.h"
 
 #include "config/config.h"
+#include "core/Process.h"
 
 #include <cstdlib>
-#include <fcntl.h>
-#include <sys/wait.h>
 #include <unistd.h>
 
 namespace
@@ -165,31 +164,8 @@ std::string Output::plain(const Entry &entry)
 // notify-send is started without a shell, so quotes or $(...) in a song name are just text.
 bool Output::send(const std::string &body, bool critical)
 {
-    pid_t pid = fork();
-
-    if (pid < 0)
-    {
-        return false;
-    }
-    if (pid == 0)
-    {
-        int devNull = open("/dev/null", O_WRONLY);
-        const char *arguments[] = {Config::NOTIFY, "-u", critical ? "critical" : "normal", "-a", "music-cli",
-                                   "--", _title.c_str(), body.c_str(), nullptr};
-
-        if (devNull >= 0)
-        {
-            dup2(devNull, STDOUT_FILENO);
-            dup2(devNull, STDERR_FILENO);
-        }
-        execvp(arguments[0], const_cast<char *const *>(arguments));
-        _exit(127);
-    }
-
-    int status = 0;
-
-    waitpid(pid, &status, 0);
-    return WIFEXITED(status) && WEXITSTATUS(status) == 0;
+    return Process::run({Config::NOTIFY, "-u", critical ? "critical" : "normal", "-a", "music-cli", "--", _title, body},
+                        true) == 0;
 }
 
 void Output::setNotify(bool enabled, const std::string &title)

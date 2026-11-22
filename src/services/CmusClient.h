@@ -23,4 +23,5 @@ class CmusClient
         static std::string currentFile();
         static std::string parseFile(const std::string &status);
         static void launch(const std::vector<std::string> &command);
+        static void play(const std::string &path);
 };

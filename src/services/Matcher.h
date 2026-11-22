@@ -25,4 +25,8 @@ class Matcher
     public:
         static std::string title(const std::string &name);
         static std::vector<Song> find(const std::vector<Song> &songs, const std::string &query, std::size_t limit);
+
+        // Whether `song` is a real match for `query` rather than just the least bad one:
+        // exact, prefix or substring, or a typo of at most a quarter of the query (at least 1 character).
+        static bool isClose(const Song &song, const std::string &query);
 };
