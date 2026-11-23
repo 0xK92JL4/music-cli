@@ -5,12 +5,11 @@
 /*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
 /*│                                                           ▒▒▒▒▒▒▒▒        │*/
 /*│  Created: 2026/11/20 10:35:20 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
-/*│  Updated: 2026/11/20 10:35:21 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│  Updated: 2026/11/23 11:16:13 by 0xK92JL4                 ▒▒    ▒▒        │*/
 /*│                                                                           │*/
 /*└───────────────────────────────────────────────────────────────────────────┘*/
 
 #include "commands/CommandRegistry.h"
-
 #include "commands/CheckCommand.h"
 #include "commands/GetCommand.h"
 #include "commands/OrganizeCommand.h"
@@ -20,7 +19,10 @@
 #include "commands/RateCommand.h"
 #include "commands/RunCommand.h"
 #include "commands/ScanCommand.h"
+#include "ui/CommandFormatter.h"
 #include "ui/Output.h"
+#include "ui/Color.h"
+#include "ui/Text.h"
 
 #include <algorithm>
 
@@ -60,7 +62,7 @@ void CommandRegistry::printUsage() const
     {
         return;
     }
-    Output::info("usage: music-cli <command> [args] [--quiet] [--notify]");
+    Output::info(Color::paint("usage: music-cli <command> [args] [--quiet] [--notify]", Color::pink()));
     Output::info("");
     std::size_t width = 0;
 
@@ -70,8 +72,14 @@ void CommandRegistry::printUsage() const
     }
     for (const auto &entry : _commands)
     {
-        std::string syntax = entry.second->syntax();
+        const Command &command = *entry.second;
+        std::string syntax = command.syntax();
 
-        Output::info("  " + syntax + std::string(width - syntax.size(), ' ') + "   " + entry.second->description());
+        std::string formattedSyntax = CommandFormatter::syntax(command);
+        std::string formattedDescription = CommandFormatter::description(command);
+
+        std::string padding(width - Text::width(syntax), ' ');
+
+        Output::info("  " + formattedSyntax + padding + "   " + formattedDescription);
     }
 }

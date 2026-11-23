@@ -1,3 +1,14 @@
+/*┌───────────────────────────────────────────────────────────────────────────┐*/
+/*│                                                                           │*/
+/*│  Color.cpp                                              ▒▒▒▒    ▒▒▒▒      │*/
+/*│                                                         ▒▒▒▒    ▒▒▒▒      │*/
+/*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
+/*│                                                           ▒▒▒▒▒▒▒▒        │*/
+/*│  Created: 2026/11/23 11:33:35 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
+/*│  Updated: 2026/11/23 11:43:36 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│                                                                           │*/
+/*└───────────────────────────────────────────────────────────────────────────┘*/
+
 #include "ui/Color.h"
 
 #include <algorithm>
@@ -57,18 +68,27 @@ std::string Color::heat(int percent)
     return clamped < 67 ? "\033[33m" : "\033[32m";
 }
 
-std::string Color::paint(const std::string &text, const std::string &sequence)
+std::string Color::paint(const std::string &text, const std::string &sequence, std::FILE *stream)
 {
-    if (sequence.empty() || !enabled(stdout))
-    {
+    if (sequence.empty() || !enabled(stream))
         return text;
-    }
+
     return sequence + text + reset();
 }
 
 std::string Color::gold()
 {
     return supports256Colors() ? "\033[38;5;220m" : "\033[33m";
+}
+
+std::string Color::orange()
+{
+    return supports256Colors() ? "\033[38;5;214m" : "\033[33m";
+}
+
+std::string Color::yellow()
+{
+    return supports256Colors() ? "\033[38;5;226m" : "\033[33m";
 }
 
 std::string Color::silver()
@@ -94,4 +114,9 @@ std::string Color::purple()
 std::string Color::pink()
 {
     return supports256Colors() ? "\033[38;5;213m" : "\033[35m";
+}
+
+std::string Color::red()
+{
+    return supports256Colors() ? "\033[38;5;196m" : "\033[31m";
 }

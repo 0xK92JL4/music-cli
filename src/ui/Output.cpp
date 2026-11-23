@@ -5,7 +5,7 @@
 /*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
 /*│                                                           ▒▒▒▒▒▒▒▒        │*/
 /*│  Created: 2026/11/20 10:37:27 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
-/*│  Updated: 2026/11/22 13:55:56 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│  Updated: 2026/11/23 11:40:55 by 0xK92JL4                 ▒▒    ▒▒        │*/
 /*│                                                                           │*/
 /*└───────────────────────────────────────────────────────────────────────────┘*/
 
@@ -19,11 +19,6 @@
 
 namespace
 {
-    static const char *const COLOR_GREEN = "\033[32m";
-    static const char *const COLOR_YELLOW = "\033[33m";
-    static const char *const COLOR_RED = "\033[31m";
-    static const char *const COLOR_RESET = "\033[0m";
-
     std::string escapeMarkup(const std::string &text)
     {
         std::string result;
@@ -63,25 +58,17 @@ void Output::setQuiet(bool quiet)
 
 void Output::print(std::FILE *stream, const char *color, const char *symbol, const std::string &message)
 {
-    bool useColor = Color::enabled(stream);
-
     if (stream == stderr)
-    {
         std::fflush(stdout);
-    }
 
     if (*symbol == '\0')
     {
         std::fprintf(stream, "%s\n", message.c_str());
+        return;
     }
-    else if (useColor)
-    {
-        std::fprintf(stream, "%s%s%s %s\n", color, symbol, COLOR_RESET, message.c_str());
-    }
-    else
-    {
-        std::fprintf(stream, "%s %s\n", symbol, message.c_str());
-    }
+
+    std::string coloredSymbol = Color::paint(symbol, color, stream);
+    std::fprintf(stream, "%s %s\n", coloredSymbol.c_str(), message.c_str());
 }
 
 void Output::info(const std::string &message)
@@ -133,13 +120,13 @@ void Output::printEntry(const Entry &entry)
             print(stdout, "", "", entry.text);
             break;
         case Level::Ok:
-            print(stdout, COLOR_GREEN, "✓", entry.text);
+            print(stdout, Color::green().c_str(), "✓", entry.text);
             break;
         case Level::Warn:
-            print(stdout, COLOR_YELLOW, "!", entry.text);
+            print(stdout, Color::yellow().c_str(), "!", entry.text);
             break;
         case Level::Error:
-            print(stderr, COLOR_RED, "✗", entry.text);
+            print(stderr, Color::red().c_str(), "✗", entry.text);
             break;
     }
 }
