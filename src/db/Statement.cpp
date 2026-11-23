@@ -5,7 +5,7 @@
 /*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
 /*│                                                           ▒▒▒▒▒▒▒▒        │*/
 /*│  Created: 2026/11/20 23:01:49 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
-/*│  Updated: 2026/11/20 23:01:53 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│  Updated: 2026/11/23 21:10:23 by 0xK92JL4                 ▒▒    ▒▒        │*/
 /*│                                                                           │*/
 /*└───────────────────────────────────────────────────────────────────────────┘*/
 
@@ -46,11 +46,6 @@ void Statement::bindInt(int index, int value)
 void Statement::bindText(int index, const std::string &value)
 {
     check(sqlite3_bind_text(_stmt, index, value.c_str(), -1, SQLITE_TRANSIENT));
-}
-
-void Statement::bindNull(int index)
-{
-    check(sqlite3_bind_null(_stmt, index));
 }
 
 bool Statement::step()

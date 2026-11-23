@@ -5,7 +5,7 @@
 /*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
 /*│                                                           ▒▒▒▒▒▒▒▒        │*/
 /*│  Created: 2026/11/20 10:33:45 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
-/*│  Updated: 2026/11/20 22:53:35 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│  Updated: 2026/11/23 21:12:21 by 0xK92JL4                 ▒▒    ▒▒        │*/
 /*│                                                                           │*/
 /*└───────────────────────────────────────────────────────────────────────────┘*/
 
@@ -40,19 +40,9 @@ Context::Context()
 {
 }
 
-const std::string &Context::musicDir() const
-{
-    return _musicDir;
-}
-
 const std::string &Context::playlistsDir() const
 {
     return _playlistsDir;
-}
-
-const std::string &Context::dbPath() const
-{
-    return _dbPath;
 }
 
 Database &Context::database()

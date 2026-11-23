@@ -5,7 +5,7 @@
 /*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
 /*│                                                           ▒▒▒▒▒▒▒▒        │*/
 /*│  Created: 2026/11/21 13:32:59 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
-/*│  Updated: 2026/11/21 13:33:41 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│  Updated: 2026/11/23 21:09:42 by 0xK92JL4                 ▒▒    ▒▒        │*/
 /*│                                                                           │*/
 /*└───────────────────────────────────────────────────────────────────────────┘*/
 
@@ -78,11 +78,4 @@ std::size_t Text::width(const std::string &utf8)
         columns += width < 0 ? 1 : static_cast<std::size_t>(width);
     }
     return columns;
-}
-
-std::string Text::pad(const std::string &utf8, std::size_t columns)
-{
-    std::size_t current = width(utf8);
-
-    return current >= columns ? utf8 : utf8 + std::string(columns - current, ' ');
 }
