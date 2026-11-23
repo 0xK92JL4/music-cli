@@ -24,6 +24,7 @@ TEST_SUITE("Ranks")
         CHECK(Ranks::parse("a") == Rank::A);
         CHECK(Ranks::parse("B") == Rank::B);
         CHECK(Ranks::parse("c") == Rank::C);
+        CHECK(Ranks::parse("ss") == Rank::SS);
     }
 
     TEST_CASE("toString returns the canonical rank name")
@@ -35,17 +36,42 @@ TEST_SUITE("Ranks")
         CHECK(Ranks::toString(Rank::C) == "C");
     }
 
-    TEST_CASE("parse rejects unknown rank names")
+    TEST_CASE("parse and toString round-trip every rank")
+    {
+        for (Rank rank : Ranks::all())
+        {
+            CHECK(Ranks::parse(Ranks::toString(rank)) == rank);
+        }
+    }
+
+    TEST_CASE("parse rejects unknown, empty and whitespace-padded rank names")
     {
         CHECK_THROWS_AS(Ranks::parse("D"), MusicError);
         CHECK_THROWS_AS(Ranks::parse(""), MusicError);
+        CHECK_THROWS_AS(Ranks::parse(" SS"), MusicError);
+        CHECK_THROWS_AS(Ranks::parse("S "), MusicError);
+        CHECK_THROWS_AS(Ranks::parse("SSS"), MusicError);
+        CHECK_THROWS_AS(Ranks::parse("1"), MusicError);
     }
 
-    TEST_CASE("isAtLeast follows the rank ordering")
+    TEST_CASE("isAtLeast follows the complete rank ordering matrix")
     {
-        CHECK(Ranks::isAtLeast(Rank::SS, Rank::SS));
-        CHECK(Ranks::isAtLeast(Rank::SS, Rank::C));
-        CHECK(Ranks::isAtLeast(Rank::A, Rank::B));
-        CHECK_FALSE(Ranks::isAtLeast(Rank::C, Rank::A));
+        const auto &ranks = Ranks::all();
+
+        for (std::size_t i = 0; i < ranks.size(); ++i)
+        {
+            for (std::size_t j = 0; j < ranks.size(); ++j)
+            {
+                CHECK(Ranks::isAtLeast(ranks[i], ranks[j]) == (i <= j));
+            }
+        }
+    }
+
+    TEST_CASE("every rank is at least itself")
+    {
+        for (Rank rank : Ranks::all())
+        {
+            CHECK(Ranks::isAtLeast(rank, rank));
+        }
     }
 }

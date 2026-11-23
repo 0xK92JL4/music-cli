@@ -22,8 +22,25 @@ that contains `doctest/doctest.h`:
 make test DOCTEST_DIR=/path/to/include
 ```
 
-Initial tests cover argument parsing, ranking, matching, integer parsing,
-text width, filesystem operations, SQLite and song repository behavior.
+The default suite covers argument parsing, ranking, matching, integer parsing,
+text width, filesystem operations, SQLite, repository operations, transactions,
+and the Scanner, Organizer, Ranker, IntegrityChecker, PlaylistSync and cmus
+status parsing services. It also exercises the current Process wrapper with
+simple system executables.
+
+A small set of known-issue regression tests lives in `tests/known_issues/`.
+Their test names start with `.`, so doctest hides them from the normal suite.
+They describe desired behavior for defects already identified in the code
+review; they are expected to fail until those production fixes are made. Run
+one explicitly by its name, for example:
+
+```sh
+make test TEST_ARGS='--test-case=".one-character unrelated fuzzy queries must not match"'
+```
+
+Do not treat the default test count as full coverage. These tests are a
+behavioral baseline and a growing regression suite, not proof that every input
+or platform failure mode is covered.
 
 ## Running tests
 

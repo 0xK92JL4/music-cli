@@ -3,6 +3,8 @@
 #include <atomic>
 #include <chrono>
 #include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <stdexcept>
 #include <string>
 #include <system_error>
@@ -59,4 +61,29 @@ namespace TestSupport
                 return _path;
             }
     };
+
+    inline void writeFile(const std::filesystem::path &path, const std::string &contents = "test")
+    {
+        std::filesystem::create_directories(path.parent_path());
+        std::ofstream file(path, std::ios::binary | std::ios::trunc);
+        if (!file)
+        {
+            throw std::runtime_error("cannot create test file: " + path.string());
+        }
+        file << contents;
+        if (!file)
+        {
+            throw std::runtime_error("cannot write test file: " + path.string());
+        }
+    }
+
+    inline std::string readFile(const std::filesystem::path &path)
+    {
+        std::ifstream file(path, std::ios::binary);
+        if (!file)
+        {
+            throw std::runtime_error("cannot read test file: " + path.string());
+        }
+        return std::string(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
+    }
 }
