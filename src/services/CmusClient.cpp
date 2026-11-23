@@ -91,3 +91,8 @@ void CmusClient::play(const std::string &path)
         throw MusicError("cannot reach cmus (is it running? is cmus-remote installed?)");
     }
 }
+
+bool CmusClient::isRunning()
+{
+    return Process::run({"cmus-remote", "-Q"}, true) == 0;
+}

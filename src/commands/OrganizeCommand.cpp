@@ -5,12 +5,11 @@
 /*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
 /*│                                                           ▒▒▒▒▒▒▒▒        │*/
 /*│  Created: 2026/11/20 22:56:08 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
-/*│  Updated: 2026/11/20 22:56:12 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│  Updated: 2026/11/23 10:36:55 by 0xK92JL4                 ▒▒    ▒▒        │*/
 /*│                                                                           │*/
 /*└───────────────────────────────────────────────────────────────────────────┘*/
 
 #include "commands/OrganizeCommand.h"
-#include "commands/PlaylistSyncCommand.h"
 #include "services/Organizer.h"
 #include "ui/Output.h"
 
@@ -82,7 +81,6 @@ int OrganizeCommand::execute(Context &context, const Args &args)
     if (!result.moved.empty())
     {
         Output::ok(std::to_string(result.moved.size()) + " file(s) moved");
-        PlaylistSyncCommand::refresh(context);
     }
 
     std::size_t problems = plan.skipped.size() + result.failed.size();

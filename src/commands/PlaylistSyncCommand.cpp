@@ -5,13 +5,14 @@
 /*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
 /*│                                                           ▒▒▒▒▒▒▒▒        │*/
 /*│  Created: 2026/11/20 22:57:17 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
-/*│  Updated: 2026/11/20 22:57:22 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│  Updated: 2026/11/23 10:27:56 by 0xK92JL4                 ▒▒    ▒▒        │*/
 /*│                                                                           │*/
 /*└───────────────────────────────────────────────────────────────────────────┘*/
 
 #include "commands/PlaylistSyncCommand.h"
+
 #include "commands/ReportPrinter.h"
-#include "core/MusicError.h"
+#include "services/CmusClient.h"
 #include "services/PlaylistSync.h"
 #include "ui/Output.h"
 
@@ -27,7 +28,7 @@ std::string PlaylistSyncCommand::syntax() const
 
 std::string PlaylistSyncCommand::description() const
 {
-    return "rewrite the cmus playlists (SS, S, A, B, C, S+, A+) from the database";
+    return "rewrite the cmus playlists (SS, S, A, B, C, S+, A+) from the database (run does this before starting cmus)";
 }
 
 std::vector<std::string> PlaylistSyncCommand::flags() const
@@ -35,7 +36,7 @@ std::vector<std::string> PlaylistSyncCommand::flags() const
     return {};
 }
 
-void PlaylistSyncCommand::sync(Context &context)
+int PlaylistSyncCommand::execute(Context &context, const Args &)
 {
     PlaylistSync playlists(context.songs(), context.library(), context.playlistsDir());
     SyncReport report = playlists.run();
@@ -47,23 +48,10 @@ void PlaylistSyncCommand::sync(Context &context)
     }
     ReportPrinter::printWarnings(report.warnings);
     Output::ok("playlists synced: " + summary);
-}
 
-int PlaylistSyncCommand::execute(Context &context, const Args &)
-{
-    sync(context);
+    if (CmusClient::isRunning())
+    {
+        Output::warn("cmus is running: it overwrites these playlists when it exits, run 'music-cli run' to start it with fresh ones");
+    }
     return 0;
-}
-
-void PlaylistSyncCommand::refresh(Context &context)
-{
-    try
-    {
-        sync(context);
-    }
-    catch (const MusicError &error)
-    {
-        throw MusicError(std::string("playlist sync failed: ") + error.what()
-            + " (the database was updated, run 'music-cli playlist-sync' to retry)");
-    }
 }

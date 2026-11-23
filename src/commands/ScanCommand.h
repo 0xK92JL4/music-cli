@@ -18,7 +18,7 @@ class ScanCommand : public Command
 {
     private:
         static void printDiff(const ScanDiff &diff);
-        static int applyAdditionsOnly(Context &context, Scanner &scanner, const ScanDiff &diff);
+        static int applyAdditionsOnly(Scanner &scanner, const ScanDiff &diff);
 
     public:
         std::string name() const override;

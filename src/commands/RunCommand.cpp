@@ -14,6 +14,7 @@
 #include "config/config.h"
 #include "services/CmusClient.h"
 #include "services/IntegrityChecker.h"
+#include "services/PlaylistSync.h"
 #include "ui/Output.h"
 
 std::string RunCommand::name() const
@@ -28,7 +29,7 @@ std::string RunCommand::syntax() const
 
 std::string RunCommand::description() const
 {
-    return "check the library, then start cmus (--new-window: in a new terminal window)";
+    return "check the library, sync the playlists, then start cmus (--new-window: in a new terminal window)";
 }
 
 std::vector<std::string> RunCommand::flags() const
@@ -38,6 +39,12 @@ std::vector<std::string> RunCommand::flags() const
 
 int RunCommand::execute(Context &context, const Args &args)
 {
+    if (CmusClient::isRunning())
+    {
+        Output::error("cmus is already running: close it first");
+        return 1;
+    }
+
     IntegrityChecker checker(context.songs(), context.library());
     Report report = checker.run(CheckMode::Full);
 
@@ -48,6 +55,10 @@ int RunCommand::execute(Context &context, const Args &args)
         return 1;
     }
     ReportPrinter::printWarnings(report);
+
+    PlaylistSync playlists(context.songs(), context.library(), context.playlistsDir());
+
+    playlists.run();
 
     std::vector<std::string> command;
 
