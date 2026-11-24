@@ -1,69 +1,60 @@
-#┌─────────────────────────────────────────────────────────────────────────────┐#
-#│                                                                             │#
-#│  Makefile                                                 ▒▒▒▒    ▒▒▒▒      │#
-#│                                                           ▒▒▒▒    ▒▒▒▒      │#
-#│  By: 0xK92JL4                                                 ▒▒▒▒          │#
-#│                                                             ▒▒▒▒▒▒▒▒        │#
-#│  Created: 2026/11/23 21:24:36 by 0xK92JL4                   ▒▒▒▒▒▒▒▒        │#
-#│  Updated: 2026/11/23 21:24:36 by 0xK92JL4                   ▒▒    ▒▒        │#
-#│                                                                             │#
-#└─────────────────────────────────────────────────────────────────────────────┘#
+NAME := music-cli-tests
 
-CXX      ?= c++
-CPPFLAGS ?=
-CXXFLAGS ?= -std=c++17 -Wall -Wextra
-LDFLAGS  ?=
-LDLIBS   ?= -lsqlite3
-DEPFLAGS := -MMD -MP
+CXX := c++
 
-BUILD    ?= build
-TEST_OBJ := $(BUILD)/test-obj
-TEST_BIN := $(BUILD)/bin/music-cli-tests
+include test_config.mk
 
-DOCTEST_DIR    ?= /usr/include
-DOCTEST_HEADER := $(DOCTEST_DIR)/doctest/doctest.h
+BUILD := ../build
+OBJ_DIR := $(BUILD)/test-obj
+BIN := $(BUILD)/bin/$(NAME)
+APP_BIN := $(BUILD)/bin/music-cli
 
-TEST_CPPFLAGS := $(CPPFLAGS) -Itests -Isrc -I$(DOCTEST_DIR)
-TEST_ARGS     ?=
+CPPFLAGS += -I../src
 
-APP_SRCS := $(shell find src -type f -name '*.cpp' \
-	! -path 'src/app/main.cpp' | sort)
+CPPFLAGS += \
+	-DMUSIC_DIR='"$(MUSIC_DIR)"' \
+	-DPLAYLISTS_DIR='"$(PLAYLISTS_DIR)"' \
+	-DDB_PATH='"$(DB_PATH)"' \
+	-DTERMINAL='"$(TERMINAL)"' \
+	-DNOTIFY='"$(NOTIFY)"' \
+	-DMUSIC_CLI_TEST_BIN='"$(abspath $(APP_BIN))"'
 
-APP_OBJS  := $(patsubst src/%.cpp,$(TEST_OBJ)/src/%.o,$(APP_SRCS))
-TEST_SRCS := $(shell find tests -type f -name '*.cpp' | sort)
-TEST_OBJS := $(patsubst tests/%.cpp,$(TEST_OBJ)/tests/%.o,$(TEST_SRCS))
-TEST_DEPS := $(APP_OBJS:.o=.d) $(TEST_OBJS:.o=.d)
+CXXFLAGS += -std=c++17 -Wall -Wextra -MMD -MP
 
-.PHONY: all test test-list clean check-doctest
+LDLIBS += -lsqlite3 -lutf8proc
 
-all: $(TEST_BIN)
+SRC_SRCS := $(shell find ../src -name '*.cpp' ! -path '../src/app/main.cpp')
+TEST_SRCS := $(shell find . -name '*.cpp')
 
-check-doctest:
-	@test -f "$(DOCTEST_HEADER)" || { \
-		echo "error: doctest not found: $(DOCTEST_HEADER)" >&2; \
-		echo "Install doctest or set DOCTEST_DIR." >&2; \
-		exit 1; \
-	}
+SRC_OBJS := $(patsubst ../src/%.cpp,$(OBJ_DIR)/src/%.o,$(SRC_SRCS))
+TEST_OBJS := $(patsubst ./%.cpp,$(OBJ_DIR)/tests/%.o,$(TEST_SRCS))
 
-$(TEST_OBJ)/src/%.o: src/%.cpp | check-doctest
+OBJS := $(SRC_OBJS) $(TEST_OBJS)
+DEPS := $(OBJS:.o=.d)
+
+.PHONY: all app test clean
+
+all: $(BIN)
+
+app:
+	$(MAKE) -C .. all
+
+test: app $(BIN)
+	$(BIN)
+
+$(BIN): $(OBJS)
 	mkdir -p $(dir $@)
-	$(CXX) $(TEST_CPPFLAGS) $(CXXFLAGS) $(DEPFLAGS) -c $< -o $@
+	$(CXX) $(LDFLAGS) $(OBJS) $(LDLIBS) -o $@
 
-$(TEST_OBJ)/tests/%.o: tests/%.cpp | check-doctest
+$(OBJ_DIR)/src/%.o: ../src/%.cpp test_config.mk
 	mkdir -p $(dir $@)
-	$(CXX) $(TEST_CPPFLAGS) $(CXXFLAGS) $(DEPFLAGS) -c $< -o $@
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
 
-$(TEST_BIN): $(APP_OBJS) $(TEST_OBJS)
+$(OBJ_DIR)/tests/%.o: ./%.cpp test_config.mk
 	mkdir -p $(dir $@)
-	$(CXX) $(LDFLAGS) $^ $(LDLIBS) -o $@
-
-test: $(TEST_BIN)
-	./$(TEST_BIN) $(TEST_ARGS)
-
-test-list: $(TEST_BIN)
-	./$(TEST_BIN) --list-test-cases
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
 
 clean:
-	rm -rf $(TEST_OBJ) $(TEST_BIN)
+	rm -rf $(OBJ_DIR) $(BIN)
 
--include $(TEST_DEPS)
+-include $(DEPS)
