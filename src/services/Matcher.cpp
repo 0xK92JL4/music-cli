@@ -5,7 +5,7 @@
 /*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
 /*│                                                           ▒▒▒▒▒▒▒▒        │*/
 /*│  Created: 2026/11/20 23:01:05 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
-/*│  Updated: 2026/11/23 21:12:42 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│  Updated: 2026/11/24 14:39:55 by 0xK92JL4                 ▒▒    ▒▒        │*/
 /*│                                                                           │*/
 /*└───────────────────────────────────────────────────────────────────────────┘*/
 
@@ -182,28 +182,4 @@ bool Matcher::isClose(const Song &song, const std::string &query)
     Candidate candidate = rate(song, needle);
 
     return candidate.tier != Fuzzy || candidate.cost <= std::max<std::size_t>(1, needle.size() / 4);
-}
-
-int Matcher::similarity(const Song &song, const std::string &query)
-{
-    std::string needle = fold(query);
-    Candidate candidate = rate(song, needle);
-    std::size_t coverage = candidate.length == 0 ? 0 : 100 * needle.size() / candidate.length;
-
-    switch (candidate.tier)
-    {
-        case Exact:
-            return 100;
-        case Prefix:
-            return static_cast<int>(70 + 30 * coverage / 100);
-        case Substring:
-            return static_cast<int>(40 + 30 * coverage / 100);
-        case Fuzzy:
-            break;
-    }
-    if (needle.empty())
-    {
-        return 0;
-    }
-    return static_cast<int>(40 * (needle.size() - std::min(candidate.cost, needle.size())) / needle.size());
 }

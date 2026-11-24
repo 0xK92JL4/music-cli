@@ -5,7 +5,7 @@
 /*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
 /*│                                                           ▒▒▒▒▒▒▒▒        │*/
 /*│  Created: 2026/11/20 22:55:13 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
-/*│  Updated: 2026/11/22 14:21:04 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│  Updated: 2026/11/24 14:37:56 by 0xK92JL4                 ▒▒    ▒▒        │*/
 /*│                                                                           │*/
 /*└───────────────────────────────────────────────────────────────────────────┘*/
 
@@ -126,7 +126,7 @@ std::vector<std::string> GetCommand::flags() const
     return {"--id-only", "--name-only", "--rank-only", "--score-only", "--current"};
 }
 
-void GetCommand::printTable(const std::vector<Song> &songs, const std::vector<int> &similarities)
+void GetCommand::printTable(const std::vector<Song> &songs)
 {
     std::vector<std::vector<std::string>> rows = {{"ID", "MATCH", "RANK", "SCORE"}};
     std::vector<std::size_t> widths(4, 0);
@@ -161,13 +161,9 @@ void GetCommand::printTable(const std::vector<Song> &songs, const std::vector<in
             {
                 style = Color::pink();
             }
-            else if (i == 1 && similarities.empty())
+            else if (i == 1)
             {
                 style = Color::blue();
-            }
-            else if (i == 1 && r - 1 < similarities.size())
-            {
-                style = Color::heat(similarities[r - 1]);
             }
             else if (i == 2)
             {
@@ -187,7 +183,6 @@ int GetCommand::execute(Context &context, const Args &args)
 {
     std::optional<Field> only = requestedField(args);
     std::vector<Song> matches;
-    std::vector<int> similarities;
 
     if (args.hasFlag("--current"))
     {
@@ -210,10 +205,6 @@ int GetCommand::execute(Context &context, const Args &args)
             throw MusicError("usage: " + syntax());
         }
         matches = Matcher::find(context.songs().all(), query, MAX_RESULTS);
-        for (const Song &song : matches)
-        {
-            similarities.push_back(Matcher::similarity(song, query));
-        }
     }
 
     if (matches.empty())
@@ -231,6 +222,6 @@ int GetCommand::execute(Context &context, const Args &args)
         printCompact(matches);
         return 0;
     }
-    printTable(matches, similarities);
+    printTable(matches);
     return 0;
 }
