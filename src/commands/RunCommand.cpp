@@ -5,7 +5,7 @@
 /*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
 /*│                                                           ▒▒▒▒▒▒▒▒        │*/
 /*│  Created: 2026/11/20 22:57:01 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
-/*│  Updated: 2026/11/20 22:57:11 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│  Updated: 2026/11/24 17:33:33 by 0xK92JL4                 ▒▒    ▒▒        │*/
 /*│                                                                           │*/
 /*└───────────────────────────────────────────────────────────────────────────┘*/
 
@@ -64,7 +64,7 @@ int RunCommand::execute(Context &context, const Args &args)
 
     if (args.hasFlag("--new-window"))
     {
-        command.assign(std::begin(Config::TERMINAL), std::end(Config::TERMINAL));
+        command = Config::terminal();
     }
     command.push_back("cmus");
 

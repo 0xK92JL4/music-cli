@@ -5,7 +5,7 @@
 /*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
 /*│                                                           ▒▒▒▒▒▒▒▒        │*/
 /*│  Created: 2026/11/20 10:37:27 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
-/*│  Updated: 2026/11/23 11:40:55 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│  Updated: 2026/11/24 17:28:36 by 0xK92JL4                 ▒▒    ▒▒        │*/
 /*│                                                                           │*/
 /*└───────────────────────────────────────────────────────────────────────────┘*/
 
@@ -149,8 +149,16 @@ std::string Output::plain(const Entry &entry)
 
 bool Output::send(const std::string &body, bool critical)
 {
-    return Process::run({Config::NOTIFY, "-u", critical ? "critical" : "normal", "-a", "music-cli", "--", _title, body},
-                        true) == 0;
+    return Process::run({
+        Config::notify(),
+        "-u",
+        critical ? "critical" : "normal",
+        "-a",
+        "music-cli",
+        "--",
+        _title,
+        body
+    }, true) == 0;
 }
 
 void Output::setNotify(bool enabled, const std::string &title)

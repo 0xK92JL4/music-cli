@@ -5,7 +5,7 @@
 /*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
 /*│                                                           ▒▒▒▒▒▒▒▒        │*/
 /*│  Created: 2026/11/20 10:33:45 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
-/*│  Updated: 2026/11/23 21:12:21 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│  Updated: 2026/11/24 17:23:06 by 0xK92JL4                 ▒▒    ▒▒        │*/
 /*│                                                                           │*/
 /*└───────────────────────────────────────────────────────────────────────────┘*/
 
@@ -31,9 +31,9 @@ std::string Context::expandHome(const std::string &path)
 }
 
 Context::Context()
-    : _musicDir(expandHome(Config::MUSIC_DIR))
-    , _playlistsDir(expandHome(Config::CMUS_PLAYLISTS_DIR))
-    , _dbPath(expandHome(Config::DB_PATH))
+    : _musicDir(expandHome(Config::musicDir()))
+    , _playlistsDir(expandHome(Config::playlistsDir()))
+    , _dbPath(expandHome(Config::dbPath()))
     , _database(_dbPath)
     , _songs(_database)
     , _library(_musicDir)

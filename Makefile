@@ -12,12 +12,23 @@
 NAME     := music-cli
 
 CXX      := c++
-CXXFLAGS := -std=c++17 -Wall -Wextra -MMD -MP -Isrc
-LDLIBS   := -lsqlite3 -lutf8proc
+CXXFLAGS := -std=c++17 -Wall -Wextra -MMD -MP
+CPPFLAGS := -Isrc
 
-BUILD       := build
-OBJ_DIR     := $(BUILD)/obj
-BIN         := $(BUILD)/bin/$(NAME)
+-include config.mk
+
+CPPFLAGS += \
+	-DMUSIC_DIR='"$(MUSIC_DIR)"' \
+	-DPLAYLISTS_DIR='"$(PLAYLISTS_DIR)"' \
+	-DDB_PATH='"$(DB_PATH)"' \
+	-DTERMINAL='"$(TERMINAL)"' \
+	-DNOTIFY='"$(NOTIFY)"'
+
+LDLIBS := -lsqlite3 -lutf8proc
+
+BUILD := build
+OBJ_DIR := $(BUILD)/obj
+BIN := $(BUILD)/bin/$(NAME)
 INSTALL_DIR := $(HOME)/.local/bin
 
 SRCS := $(wildcard src/*/*.cpp)
@@ -30,11 +41,11 @@ all: $(BIN)
 
 $(BIN): $(OBJS)
 	mkdir -p $(dir $@)
-	$(CXX) $(OBJS) $(LDLIBS) -o $@
+	$(CXX) $(OBJS) $(LDFLAGS) $(LDLIBS) -o $@
 
-$(OBJ_DIR)/%.o: src/%.cpp
+$(OBJ_DIR)/%.o: src/%.cpp config.mk
 	mkdir -p $(dir $@)
-	$(CXX) $(CXXFLAGS) -c $< -o $@
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
 
 clean:
 	rm -rf $(BUILD)
