@@ -5,7 +5,7 @@
 /*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
 /*│                                                           ▒▒▒▒▒▒▒▒        │*/
 /*│  Created: 2026/11/19 11:31:37 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
-/*│  Updated: 2026/11/23 21:56:54 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│  Updated: 2026/11/25 15:12:22 by 0xK92JL4                 ▒▒    ▒▒        │*/
 /*│                                                                           │*/
 /*└───────────────────────────────────────────────────────────────────────────┘*/
 
@@ -54,6 +54,12 @@ int main(int argc, char **argv)
         }
 
         Context context;
+        if (args.command() != "scan" && context.songs().all().empty())
+        {
+            Output::error("library is empty; run 'music-cli scan' first");
+            return 1;
+        }
+
         return command->execute(context, args);
     }
     catch (const MusicError &error)

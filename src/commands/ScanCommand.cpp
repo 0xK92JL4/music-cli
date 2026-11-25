@@ -5,7 +5,7 @@
 /*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
 /*│                                                           ▒▒▒▒▒▒▒▒        │*/
 /*│  Created: 2026/11/20 22:57:30 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
-/*│  Updated: 2026/11/23 10:36:10 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│  Updated: 2026/11/25 15:19:36 by 0xK92JL4                 ▒▒    ▒▒        │*/
 /*│                                                                           │*/
 /*└───────────────────────────────────────────────────────────────────────────┘*/
 
@@ -91,6 +91,12 @@ int ScanCommand::execute(Context &context, const Args &args)
 
     Scanner scanner(context.database(), context.songs(), context.library());
     ScanDiff diff = scanner.diff();
+
+    if (report.songCount == 0 && diff.added.empty())
+    {
+        Output::error("no music files found; check your music directory");
+        return 1;
+    }
 
     if (diff.empty())
     {
