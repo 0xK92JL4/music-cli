@@ -8,8 +8,8 @@ PLAYLISTS_DIR := ./env/playlists
 DB_PATH       := ./env/music.db
 
 # External programs
-TERMINAL      := st -e
-NOTIFY        := notify-send
+TERMINAL      := /usr/bin/echo
+NOTIFY        := /usr/bin/echo
 
 #
 # overidden by env:

@@ -146,8 +146,8 @@ class TestEnvironment
             set("MUSIC_CLI_PLAYLISTS_DIR", (_root / "playlists").string());
             set("MUSIC_CLI_DB_PATH", (_root / "music.db").string());
 
-            set("MUSIC_CLI_NOTIFY", "/usr/bin/true");
-            set("MUSIC_CLI_TERMINAL", "/usr/bin/true");
+            set("MUSIC_CLI_NOTIFY", "/usr/bin/echo");
+            set("MUSIC_CLI_TERMINAL", "/usr/bin/echo");
         }
 
         TestEnvironment(const TestEnvironment &) = delete;
@@ -171,6 +171,10 @@ class TestEnvironment
         fs::path musicDir() const     { return _root / "music";     }
         fs::path playlistsDir() const { return _root / "playlists"; }
         fs::path dbPath() const       { return _root / "music.db";  }
+
+        void setMusicDir(const fs::path &path)     { set("MUSIC_CLI_MUSIC_DIR", path.string());     }
+        void setPlaylistsDir(const fs::path &path) { set("MUSIC_CLI_PLAYLISTS_DIR", path.string()); }
+        void setDbPath(const fs::path &path)       { set("MUSIC_CLI_DB_PATH", path.string());       }
 };
 
 #define CHECK_CLI_REJECTS(...)                              \

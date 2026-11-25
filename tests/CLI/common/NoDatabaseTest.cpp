@@ -19,7 +19,9 @@ TEST_CASE("Commands fail when database is unavailable" *
     {
         TestEnvironment environment;
 
-        fs::remove(environment.dbPath());
+        const fs::path dbDirectory = environment.root() / "database";
+        fs::create_directory(dbDirectory);
+        environment.setDbPath(dbDirectory);
 
         const ProcessResult result = runCli(args);
 
