@@ -25,7 +25,7 @@ int main(int argc, char **argv)
     argc = write;
     argv[argc] = nullptr;
 
-    std::cout << "SEED: " << TEST_SEED << '\n';
+    std::cout << "\e[33m[seed...]\e[0m " << TEST_SEED << '\n';
 
     doctest::Context context;
     context.applyCommandLine(argc, argv);
