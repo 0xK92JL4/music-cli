@@ -9,7 +9,6 @@
 #include <doctest/doctest.h>
 
 #include <cerrno>
-#include <fcntl.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -46,17 +45,9 @@ inline ProcessResult runCli(const std::vector<std::string> &args)
     if (pid == 0)
     {
         close(pipes[0]);
-
         dup2(pipes[1], STDOUT_FILENO);
         dup2(pipes[1], STDERR_FILENO);
         close(pipes[1]);
-
-        int nullFd = open("/dev/null", O_RDONLY);
-        if (nullFd >= 0)
-        {
-            dup2(nullFd, STDIN_FILENO);
-            close(nullFd);
-        }
 
         const std::string executable = MUSIC_CLI_TEST_BIN;
 
@@ -175,6 +166,11 @@ class TestEnvironment
             std::error_code error;
             fs::remove_all(_root, error);
         }
+
+        fs::path root() const         { return _root;               }
+        fs::path musicDir() const     { return _root / "music";     }
+        fs::path playlistsDir() const { return _root / "playlists"; }
+        fs::path dbPath() const       { return _root / "music.db";  }
 };
 
 #define CHECK_CLI_REJECTS(...)                              \
