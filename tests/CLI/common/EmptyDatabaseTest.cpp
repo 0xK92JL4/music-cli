@@ -1,3 +1,4 @@
+
 #include "../TestSupport.h"
 
 #include <sqlite3.h>
@@ -44,7 +45,8 @@ TEST_SUITE("CLI")
             const ProcessResult result = runCli(args);
 
             INFO("Command: " << args[0]);
-            INFO("Output: " << result.output);
+            INFO("Exit code: " << result.exitCode);
+            INFO("Output:\n" << result.output);
 
             CHECK(result.exitCode != 0);
             CHECK(result.exitCode != 134);

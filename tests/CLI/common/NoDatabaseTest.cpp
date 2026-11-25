@@ -26,6 +26,9 @@ TEST_CASE("Commands fail when database is unavailable" *
         const ProcessResult result = runCli(args);
 
         INFO("Command: " << args[0]);
+        INFO("Exit code: " << result.exitCode);
+        INFO("Output:\n" << result.output);
+
         CHECK(result.exitCode != 0);
     }
 }

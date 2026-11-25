@@ -32,7 +32,7 @@ TEST_OBJS := $(patsubst ./%.cpp,$(OBJ_DIR)/tests/%.o,$(TEST_SRCS))
 OBJS := $(SRC_OBJS) $(TEST_OBJS)
 DEPS := $(OBJS:.o=.d)
 
-.PHONY: all app test clean
+.PHONY: all app test test-v clean
 
 all: $(BIN)
 
@@ -41,6 +41,9 @@ app:
 
 test: app $(BIN)
 	$(BIN)
+
+test-v: app $(BIN)
+	$(BIN) --success
 
 $(BIN): $(OBJS)
 	mkdir -p $(dir $@)
