@@ -2,8 +2,7 @@
 
 #include <fstream>
 
-TEST_CASE("Commands fail when the database is corrupted" *
-          doctest::test_suite("CLI"))
+TEST_CASE("Commands fail when the database is corrupted" * doctest::test_suite("common"))
 {
     TestEnvironment environment;
 

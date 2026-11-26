@@ -1,7 +1,6 @@
 #include "../TestSupport.h"
 
-TEST_CASE("Commands fail when database is unavailable" *
-          doctest::test_suite("CLI"))
+TEST_CASE("Commands fail when database is unavailable" * doctest::test_suite("common"))
 {
     const std::vector<std::vector<std::string>> commands = {
         {"check"},

@@ -1,6 +1,6 @@
-#include "TestSupport.h"
+#include "../TestSupport.h"
 
-TEST_CASE("CLI displays usage when no command is provided")
+TEST_CASE("CLI displays usage when no command is provided" * doctest::test_suite("common"))
 {
     TestEnvironment environment;
 

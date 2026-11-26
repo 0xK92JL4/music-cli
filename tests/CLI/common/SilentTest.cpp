@@ -32,7 +32,7 @@ static void createEmptyDatabase(const fs::path &path)
     sqlite3_close(db);
 }
 
-TEST_SUITE("CLI")
+TEST_SUITE("common")
 {
     TEST_CASE("--quiet preserves errors")
     {
