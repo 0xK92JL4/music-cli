@@ -2,14 +2,28 @@
 #include "SongVocabulary.h"
 
 #include <algorithm>
+#include <array>
 #include <fstream>
 #include <numeric>
 #include <random>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <vector>
 
 extern unsigned int TEST_SEED;
+
+static std::string selectRank(std::mt19937 &rng)
+{
+    static constexpr std::array<std::string_view, 5> ranks = {
+        "SS", "S", "A", "B", "C"
+    };
+
+    std::uniform_int_distribution<std::size_t> distribution(
+        0, ranks.size() - 1);
+
+    return std::string(ranks[distribution(rng)]);
+}
 
 void SongFactory::createSongs(const std::filesystem::path &directory, std::size_t count)
 {
@@ -39,7 +53,11 @@ void SongFactory::createSongs(const std::filesystem::path &directory, std::size_
             std::string(test::adjectives[adjectiveIndex]) + " " +
             std::string(test::nouns[nounIndex]);
 
-        const std::filesystem::path filePath = directory / (title + ".mp3");
+        const std::string rank = selectRank(rng);
+        const std::filesystem::path filePath =
+            directory / rank / (title + ".mp3");
+
+        std::filesystem::create_directories(filePath.parent_path());
 
         std::ofstream file(filePath);
 

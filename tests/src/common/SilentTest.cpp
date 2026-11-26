@@ -39,12 +39,12 @@ static void prepareMusicLibrary(TestEnvironment &environment)
 
     SongFactory::createSongs(environment.musicDir(), 10);
 
+    INFO("Music directory: " << environment.musicDir());
+
     const ProcessResult result = runCli({"scan", "--yes"});
 
-    REQUIRE_MESSAGE(
-        result.exitCode == 0,
-        "Failed to prepare music library:\n" + result.output
-    );
+    INFO("Failed to prepare music library:\n" << result.output);
+    REQUIRE(result.exitCode == 0);
 }
 
 TEST_SUITE("common")
@@ -94,7 +94,11 @@ TEST_SUITE("common")
         const std::vector<std::vector<std::string>> commands = {
             {"check", "--quiet"},
             {"get", "1", "--quiet"},
-            {"organize", "--quiet"}
+            {"organize", "--quiet"},
+            {"playlist-sync", "--quiet"},
+            {"rank", "1", "A", "--quiet"},
+            {"rate", "1", "5", "--quiet"},
+            {"scan", "--quiet"}
         };
 
         for (const auto &args : commands)
