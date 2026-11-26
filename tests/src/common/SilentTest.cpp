@@ -1,18 +1,18 @@
 #include "../TestSupport.h"
+#include "../SongFactory.h"
 
 #include <sqlite3.h>
 
-static void checkQuietResult(const std::vector<std::string> &args,
-                             const ProcessResult &result)
+static void checkQuietSuccess(const ProcessResult &result)
 {
-    INFO("Command: " << args[0]);
-    INFO("Exit code: " << result.exitCode);
-    INFO("Output:\n" << result.output);
+    CHECK(result.exitCode == 0);
+    CHECK_MESSAGE(result.output.empty(), result.output);
+}
 
-    if (result.exitCode == 0)
-        CHECK(result.output.empty());
-    else
-        CHECK_FALSE(result.output.empty());
+static void checkQuietFailure(const ProcessResult &result)
+{
+    CHECK(result.exitCode != 0);
+    CHECK_MESSAGE(!result.output.empty(), "Expected an error message");
 }
 
 static void createEmptyDatabase(const fs::path &path)
@@ -21,7 +21,8 @@ static void createEmptyDatabase(const fs::path &path)
 
     if (sqlite3_open(path.c_str(), &db) != SQLITE_OK)
     {
-        const std::string error = db ? sqlite3_errmsg(db) : "unknown error";
+        const std::string error =
+            db ? sqlite3_errmsg(db) : "unknown error";
 
         if (db)
             sqlite3_close(db);
@@ -30,6 +31,20 @@ static void createEmptyDatabase(const fs::path &path)
     }
 
     sqlite3_close(db);
+}
+
+static void prepareMusicLibrary(TestEnvironment &environment)
+{
+    createEmptyDatabase(environment.dbPath());
+
+    SongFactory::createSongs(environment.musicDir(), 10);
+
+    const ProcessResult result = runCli({"scan", "--yes"});
+
+    REQUIRE_MESSAGE(
+        result.exitCode == 0,
+        "Failed to prepare music library:\n" + result.output
+    );
 }
 
 TEST_SUITE("common")
@@ -52,7 +67,9 @@ TEST_SUITE("common")
         {
             TestEnvironment environment;
 
-            const fs::path dbDirectory = environment.root() / "database";
+            const fs::path dbDirectory =
+                environment.root() / "database";
+
             fs::create_directory(dbDirectory);
             environment.setDbPath(dbDirectory);
 
@@ -61,7 +78,10 @@ TEST_SUITE("common")
 
             const ProcessResult result = runCli(quietArgs);
 
-            checkQuietResult(quietArgs, result);
+            INFO("Command: " << args[0]);
+            INFO("Output: " << result.output);
+
+            checkQuietFailure(result);
         }
     }
 
@@ -69,10 +89,7 @@ TEST_SUITE("common")
     {
         TestEnvironment environment;
 
-        createEmptyDatabase(environment.dbPath());
-
-        // TODO: Add valid music fixtures to environment.musicDir().
-        // Run scan --yes to populate the database.
+        prepareMusicLibrary(environment);
 
         const std::vector<std::vector<std::string>> commands = {
             {"check", "--quiet"},
@@ -84,7 +101,10 @@ TEST_SUITE("common")
         {
             const ProcessResult result = runCli(args);
 
-            checkQuietResult(args, result);
+            INFO("Command: " << args[0]);
+            INFO("Output: " << result.output);
+
+            checkQuietSuccess(result);
         }
     }
 }
