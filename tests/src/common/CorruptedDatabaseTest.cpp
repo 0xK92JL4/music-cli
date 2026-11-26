@@ -44,5 +44,6 @@ TEST_CASE("Commands fail when the database is corrupted" * doctest::test_suite("
         INFO("Output:\n" << result.output);
 
         CHECK(result.exitCode != 0);
+        CHECK_FALSE(result.timedOut);
     }
 }

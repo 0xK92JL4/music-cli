@@ -29,5 +29,6 @@ TEST_CASE("Commands fail when database is unavailable" * doctest::test_suite("co
         INFO("Output:\n" << result.output);
 
         CHECK(result.exitCode != 0);
+        CHECK_FALSE(result.timedOut);
     }
 }

@@ -12,7 +12,7 @@
 NAME     := music-cli
 
 CXX      := c++
-CXXFLAGS := -std=c++17 -Wall -Wextra -MMD -MP
+CXXFLAGS := -std=c++17 -Wall -Wextra -MMD -MP -O3
 CPPFLAGS := -Isrc
 
 -include config.mk

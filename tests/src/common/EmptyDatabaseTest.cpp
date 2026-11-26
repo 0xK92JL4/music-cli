@@ -20,7 +20,7 @@ static void createEmptyDatabase(const fs::path &path)
     sqlite3_close(db);
 }
 
-TEST_CASE("Commands handle an empty database" * doctest::test_suite("common"))
+TEST_CASE("Commands reject a database with no songs" * doctest::test_suite("common"))
 {
     const std::vector<std::vector<std::string>> commands = {
         {"check"},
@@ -46,6 +46,8 @@ TEST_CASE("Commands handle an empty database" * doctest::test_suite("common"))
         INFO("Exit code: " << result.exitCode);
         INFO("Output:\n" << result.output);
 
+        CHECK(result.exitCode != 0);
+        CHECK_FALSE(result.timedOut);
         CHECK(result.exitCode != 0);
         CHECK(result.exitCode != 134);
         CHECK(result.exitCode != 139);

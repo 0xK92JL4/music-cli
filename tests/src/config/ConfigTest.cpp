@@ -1,13 +1,45 @@
 #include "config/config.h"
 
 #include <cstdlib>
+#include <optional>
+#include <string>
 #include <doctest/doctest.h>
+
+class ScopedEnv
+{
+    private:
+        std::string _name;
+        std::optional<std::string> _oldValue;
+
+    public:
+        ScopedEnv(const std::string &name, const std::optional<std::string> &value)
+            : _name(name)
+        {
+            const char *oldValue = std::getenv(name.c_str());
+
+            if (oldValue)
+                _oldValue = oldValue;
+
+            if (value)
+                setenv(name.c_str(), value->c_str(), 1);
+            else
+                unsetenv(name.c_str());
+        }
+
+        ~ScopedEnv()
+        {
+            if (_oldValue)
+                setenv(_name.c_str(), _oldValue->c_str(), 1);
+            else
+                unsetenv(_name.c_str());
+        }
+};
 
 TEST_CASE("Config::envOrDefault")
 {
     SUBCASE("returns the default when the variable is unset")
     {
-        unsetenv("MUSIC_CLI_TEST_VALUE");
+        ScopedEnv variable("MUSIC_CLI_TEST_VALUE", std::nullopt);
 
         CHECK(Config::envOrDefault(
             "MUSIC_CLI_TEST_VALUE",
@@ -17,32 +49,30 @@ TEST_CASE("Config::envOrDefault")
 
     SUBCASE("returns the environment variable when set")
     {
-        setenv("MUSIC_CLI_TEST_VALUE", "custom", 1);
+        ScopedEnv variable("MUSIC_CLI_TEST_VALUE", "custom");
 
         CHECK(Config::envOrDefault(
             "MUSIC_CLI_TEST_VALUE",
             "default"
         ) == "custom");
 
-        unsetenv("MUSIC_CLI_TEST_VALUE");
     }
 
     SUBCASE("returns the default when the variable is empty")
     {
-        setenv("MUSIC_CLI_TEST_VALUE", "", 1);
+        ScopedEnv variable("MUSIC_CLI_TEST_VALUE", "");
 
         CHECK(Config::envOrDefault(
             "MUSIC_CLI_TEST_VALUE",
             "default"
         ) == "default");
 
-        unsetenv("MUSIC_CLI_TEST_VALUE");
     }
 }
 
 TEST_CASE("Config::terminal")
 {
-    setenv("MUSIC_CLI_TERMINAL", "st -e", 1);
+    ScopedEnv terminal("MUSIC_CLI_TERMINAL", "st -e");
 
     const std::vector<std::string> command = Config::terminal();
 
@@ -50,5 +80,4 @@ TEST_CASE("Config::terminal")
     CHECK(command[0] == "st");
     CHECK(command[1] == "-e");
 
-    unsetenv("MUSIC_CLI_TERMINAL");
 }

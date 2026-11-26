@@ -6,12 +6,14 @@
 static void checkQuietSuccess(const ProcessResult &result)
 {
     CHECK(result.exitCode == 0);
+    CHECK_FALSE(result.timedOut);
     CHECK_MESSAGE(result.output.empty(), result.output);
 }
 
 static void checkQuietFailure(const ProcessResult &result)
 {
     CHECK(result.exitCode != 0);
+    CHECK_FALSE(result.timedOut);
     CHECK_MESSAGE(!result.output.empty(), "Expected an error message");
 }
 
