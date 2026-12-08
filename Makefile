@@ -29,7 +29,9 @@ LDLIBS := -lsqlite3 -lutf8proc
 BUILD := build
 OBJ_DIR := $(BUILD)/obj
 BIN := $(BUILD)/bin/$(NAME)
-INSTALL_DIR := $(HOME)/.local/bin
+
+PREFIX ?= $(HOME)/.local
+BINDIR ?= $(PREFIX)/bin
 
 SRCS := $(wildcard src/*/*.cpp)
 OBJS := $(SRCS:src/%.cpp=$(OBJ_DIR)/%.o)
@@ -51,7 +53,7 @@ clean:
 	rm -rf $(BUILD)
 
 install: all
-	mkdir -p $(INSTALL_DIR)
-	install -m 755 $(BIN) $(INSTALL_DIR)/$(NAME)
+	mkdir -p $(DESTDIR)$(BINDIR)
+	install -m 755 $(BIN) $(DESTDIR)$(BINDIR)/$(NAME)
 
 -include $(DEPS)
