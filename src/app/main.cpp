@@ -5,26 +5,34 @@
 /*│  By: 0xK92JL4                                               ▒▒▒▒          │*/
 /*│                                                           ▒▒▒▒▒▒▒▒        │*/
 /*│  Created: 2026/11/19 11:31:37 by 0xK92JL4                 ▒▒▒▒▒▒▒▒        │*/
-/*│  Updated: 2026/11/25 15:12:22 by 0xK92JL4                 ▒▒    ▒▒        │*/
+/*│  Updated: 2026/12/04 22:09:00 by 0xK92JL4                 ▒▒    ▒▒        │*/
 /*│                                                                           │*/
 /*└───────────────────────────────────────────────────────────────────────────┘*/
 
 #include "app/Args.h"
 #include "app/Context.h"
 #include "commands/CommandRegistry.h"
+#include "config/version.h"
 #include "core/MusicError.h"
 #include "ui/Output.h"
 #include "ui/Text.h"
 
 #include <set>
 
-static const std::set<std::string> GLOBAL_FLAGS = {"--quiet", "--notify", "--help"};
+static const std::set<std::string> GLOBAL_FLAGS = {"--quiet", "--notify", "--help", "--version" };
 
 int main(int argc, char **argv)
 {
     try
     {
         Args args(argc, argv);
+
+        if (args.hasFlag("--version"))
+        {
+            Output::info("music-cli " + std::string(Config::VERSION));
+            return 0;
+        }
+
         CommandRegistry registry;
 
         Output::setQuiet(args.hasFlag("--quiet"));

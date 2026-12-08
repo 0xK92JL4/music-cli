@@ -394,3 +394,4 @@ Commands return a non-zero exit status when an operation cannot be completed or 
 ## Notes
 
 made by 0xK92JL4 with the help of Claude
+version 1.0.0
